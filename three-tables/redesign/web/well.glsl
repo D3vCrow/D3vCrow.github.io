@@ -72,6 +72,9 @@ vec3 mixInk(float t){ t = clamp(t, 0.0, 1.0); return vec3(10.0 + 210.0 * t, 9.0 
 float lineCov(float dist, float deriv, float px){ return 1.0 - smoothstep(0.0, max(deriv, 1e-6) * px, dist); }
 float mark(int fam, vec2 q){
 float w = 0.10;
+#ifdef PLANSIGN
+return 1.0 - smoothstep(w, w * 2.2, 2.0 * planCut(q * 0.5 + 0.5, 0.0, float(fam)));
+#endif
 if (fam == 0) {
 float d = min(abs(length(q - vec2(-1.0, -1.0)) - 0.85), abs(length(q - vec2(1.0, 1.0)) - 0.85));
 return 1.0 - smoothstep(w, w * 2.2, d);

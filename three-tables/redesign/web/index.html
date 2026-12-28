@@ -68,6 +68,7 @@
   #a2split [data-go]:hover{filter:brightness(1.6)}
   #dev{position:fixed;left:10px;bottom:8px;z-index:50;font-size:var(--t0);color:var(--faint);
     display:flex;gap:12px;align-items:baseline}
+  #dev:has(#seedTag:empty){visibility:hidden} 
   #dev .press{padding:2px 8px;font-size:var(--t0);color:#A9A39A}
   .press{
     background:#100E0C;color:var(--dim);padding:9px 15px;cursor:pointer;
@@ -105,6 +106,27 @@
   @media (hover:hover){ .press:not(.dim):hover{color:var(--ink)} .press.acc:not(.dim):hover{color:#F2EEE8;background:#121009} .pnl:hover{border-color:#3A342E !important} }
   @media (pointer:coarse){ .press{padding:12px 18px} }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+  .kit #next{padding:6px 6px 5px;margin-bottom:-5px;
+    background:repeating-linear-gradient(0deg,rgba(242,238,232,.024) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#1C1A17,#100F0D);
+    box-shadow:0 1px 0 rgba(220,215,208,.15),0 15px 22px 3px rgba(0,0,0,.74)}
+  .kit #next::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:9px;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#2B2824,#403C36);
+    clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 100%,0 100%)}
+  .kit body:has(#a1felt) #next{bottom:min(3.2vh,26px)}
+  .kit #next .press{box-shadow:inset 0 1px 0 rgba(220,215,208,.20),inset 1px 0 0 rgba(220,215,208,.06),inset -1px 0 0 rgba(220,215,208,.10),inset 0 -1px 0 rgba(0,0,0,.7)}
+  .kit .press.low,.kit #a3autob,.kit #a3skipb{position:relative;clip-path:none;box-shadow:inset 0 1px 0 rgba(220,215,208,.16),inset 0 0 0 1px rgba(220,215,208,.05),
+    0 0 0 5px #151311,0 1px 0 5px rgba(220,215,208,.13),0 12px 18px 6px rgba(0,0,0,.66)}
+  .kit .press.low::before,.kit #a3autob::before,.kit #a3skipb::before{content:'';position:absolute;left:-5px;right:-5px;bottom:calc(100% + 5px);height:7px;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#24211E,#35312C);
+    clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 100%,0 100%)}
+  .kit #a3skipb{margin:0 5px 0 7px}
+  .kit .label{text-transform:lowercase;letter-spacing:.09em}
+  @media (max-width:559px){ .kit #a3autob,.kit #a3skipb{box-shadow:inset 0 1px 0 rgba(220,215,208,.16),inset 0 0 0 1px rgba(220,215,208,.05),0 0 0 5px #151311,0 1px 0 5px rgba(220,215,208,.13)}
+    .kit #a3prog{display:block !important;line-height:1.65;letter-spacing:.05em;padding-top:5px} .kit #a3prog svg{display:inline-block;vertical-align:-3px;margin:0 2px 0 7px} }
+  .kitfill{position:relative;height:100%}
+  .kitfill.on{background:linear-gradient(180deg,#F0693F,#E64D29 50%,#A83417);box-shadow:0 0 9px rgba(230,77,41,.42)}
+  .kitfill.on::after{content:'';position:absolute;right:-4px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;
+    background:radial-gradient(circle,#FFC2A4 0 18%,#F0693F 48%,#E64D29 100%);box-shadow:0 0 12px 3px rgba(230,77,41,.55)}
 </style>
 </head>
 <body>
@@ -113,6 +135,21 @@
   <div id="btns"></div>
 </div>
 <div id="next"></div>
+<script>
+// WELLTURN (app.ts nightOver): the last night laid the well down onto the title's own picture; it stands here until the title has drawn itself
+try {
+  const k = 'three-tables.title', p = sessionStorage.getItem(k);
+  if (p) {
+    sessionStorage.removeItem(k);
+    const d = document.createElement('div');
+    d.id = 'titlestill';
+    d.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;background:#050505 center/100% 100% no-repeat';
+    d.style.backgroundImage = 'url(' + p + ')';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 6000);
+  }
+} catch (e) { /* no store: the title opens as it does cold */ }
+</script>
 <div id="dev">
   <span id="seedTag"></span>
   <span id="restart" class="press">start over</span>

@@ -28,3 +28,7 @@ exclude:
   - knowledge/
   - AGENTS.md
   - CLAUDE.md
+
+  # --- Pieces of the old site that no page loads any more ---
+  - partials/
+  - nav.html

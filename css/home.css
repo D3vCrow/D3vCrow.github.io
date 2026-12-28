@@ -250,7 +250,12 @@
 @media (max-width: 768px) {
   .identity-grid { grid-template-columns: 1fr; }
   .home-ctas { flex-direction: column; align-items: center; }
-  .home-cta { width: 100%; max-width: 320px; min-width: 0; align-items: center; text-align: center; }
+  .home-cta { box-sizing: border-box; width: 100%; max-width: 320px; min-width: 0; align-items: center; text-align: center; }
+}
+
+/* Short screens: the buttons need the hint's place */
+@media (max-height: 640px) {
+  .scroll-hint { display: none; }
 }
 
 /* Small phones (<= 380px) */
@@ -265,6 +270,11 @@
   .identity-card p { font-size: 0.9rem; line-height: 1.7; }
   .personality-row { gap: 10px; }
   .personality-pill { font-size: 0.7rem; padding: 5px 10px; letter-spacing: 1.5px; }
+}
+
+/* A phone held sideways: room for the name under the menu bar and all three buttons */
+@media (max-height: 480px) {
+  .home-hero { min-height: 640px; }
 }
 
 /* Wider desktop (>= 1281px) */
