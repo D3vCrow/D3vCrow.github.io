@@ -1,4 +1,4 @@
-import{begin}from"./linkahead.js";import{PLAN_FN,planSay}from"./plans.js";import{MASON_FN,MASON_ON,strokes}from"./mason.js";const VS="#version 300 es\nlayout(location=0) in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}";const COMMON=`#version 300 es
+import{begin}from"./linkahead.js";import{PLAN_FN,planSay}from"./plans.js";import{MASON_FN,MASON_ON,strokes}from"./mason.js";import{BEYOND_ON}from"./arches.js";const VS="#version 300 es\nlayout(location=0) in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}";const COMMON=`#version 300 es
 precision highp float; precision highp int;
 uniform vec2 u_res;
 uniform vec4 u_cam;                        // the middle, the horizon (px, y down), px a unit, the eye's height
@@ -97,7 +97,7 @@ uniform int u_n; out vec4 o_;
   else if (hi == 3.0) { if (n.y > 0.9) al *= 0.30; }
   else if (hi == 4.0) { al *= 0.40; if (hc.x > 0.5) al *= 0.7; }
   else if (hi == 5.0) al *= (1.0 - 0.55 * smoothstep(560.0, 780.0, p.y)) * (1.0 - 0.5 * blocks(p.xy, vec2(170.0, 80.0), 5.0 + px));
-`+(MASON_ON?`  if (hi == 3.0) al *= 0.62;               // (the blocks over the columns' heads were the palest thing in the hall)
+`+(MASON_ON?`  if (hi == 3.0) al *= `+(BEYOND_ON?"0.62 * (n.y < -0.9 ? 1.0 : 0.34)":"0.62")+`;               // (the blocks over the columns' heads were the palest thing in the hall; the head beam cuts them, and one lit side read as a loose shard)
   if (hi > 2.5 && abs(n.y) < 0.9) al *= ${strokes("p.x + p.z","p.y","px","96.0")};
 `:"")+`  float up = smoothstep(-420.0, 900.0, p.y); vec3 l = normalize(vec3(-p.x, 700.0, 1500.0 - p.z));
   vec3 c = vec3(1.0, 0.985, 0.955) * al * (0.10 + 0.80 * up * up) * (0.18 + 0.95 * max(dot(n, l), 0.0));

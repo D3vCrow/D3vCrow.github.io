@@ -30,7 +30,7 @@ vec3 pic(int i, vec2 p, float lod) {
   }
   // (a ride stands in the well: over its picture and beside it the building's wall goes on, laid on again from the edge and gone into the dark)
   if (u_home[i].w > 0.2 && u_home[i].w < 0.5) {
-    vec2 z = u_size[i], q = abs(mod(p + z, 2.0 * z) - z) / z, r = max(max(-p, p - z), 0.0) / (z.y * vec2(0.15, 0.17));      // (no further: the coin, a door or the ball would come round a second time)
+    vec2 z = u_size[i], q = abs(mod(p + z, 2.0 * z) - z) / z, r = max(max(-p, p - z), 0.0) / (z.y * vec2(z.x < z.y ? 0.012 : 0.15, 0.17));      // (no further: the coin, a door or the ball would come round a second time; an upright picture has words near its sides, they would come back turned over)
     return max((i == 0 ? textureLod(u_p0, q, lod) : i == 1 ? textureLod(u_p1, q, lod) : textureLod(u_p2, q, lod)).rgb * smoothstep(1.0, 0.0, length(r)), vec3(0.0196));
   }
   vec2 c = clamp(p, a, b), o = abs(p - c), uv = c / u_size[i];

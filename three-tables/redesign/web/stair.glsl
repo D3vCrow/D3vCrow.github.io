@@ -89,6 +89,7 @@ uniform float u_lift;
 uniform float u_seat;
 uniform float u_water;
 uniform float u_waterIn;
+uniform vec2 u_hit;
 uniform float u_wake;
 uniform float u_figOut;
 uniform float u_tick;
@@ -252,7 +253,12 @@ if (gu < 1e-3) return vec4(0.0);
 float t = max(0.05, (-WBUTT - 0.01 - u0) / gu), tEnd = min((WUMAX - u0) / gu, 42.0 + u_reveal * 7.0);
 #ifdef RIDEWATER
 t = max(t, gT);
+#ifdef BARWATER
+float tF = gF > 0.0 && R.y * gW > 0.0 ? (gW - E.y) / R.y : 1e9, thru = 1.0 - smoothstep(0.25, 1.10, abs(gW));
+if (thru < 0.004) tEnd = min(tEnd, tF);
+#else
 if (gF > 0.0 && R.y < 0.0) tEnd = min(tEnd, (gW - E.y) / R.y);
+#endif
 #endif
 int k = int(floor(i0 + gi * t + 0.5));
 if (k > kMax) { if (gi >= 0.0) return vec4(0.0); k = kMax; t = max(t, (float(k) + 0.5 - i0) / gi); }
@@ -393,10 +399,23 @@ if (heat > 0.001 && !first) o = mix(o, min(o * vec3(1.42, 0.50, 0.27) + ACCENT *
 float fz = 1.0 - exp(-max(0.0, t - u_reveal * 7.0 - Z_NEAR) * 0.062);
 o = mix(o, air, fz * 0.75);
 #ifdef RIDEWATER
+#ifdef BARWATER
+if (y < gW) {
+float T = u_time * u_rise, dep = max(gW - y, 0.0);
+float net = sin(i * 1.7 + y * 1.3 + T * 0.8) + sin(i * 2.9 - y * 0.8 - T * 0.6) + sin(i * 0.9 + y * 2.3 + T * 0.5); net = 1.0 - min(abs(net) * 1.1, 1.0);
+o *= (0.66 + 0.75 * net * net * exp(-dep * 0.10)) * (0.55 + 0.45 * exp(-dep * 0.055)) * vec3(0.95, 0.985, 1.0);
+o += vec3(0.86, 0.84, 0.80) * 0.34 * exp(-abs(dep - 0.05 - 0.035 * sin(i * 5.0 + T * 1.9)) / (0.030 + 1.2 * pxY)) * (0.55 + 0.45 * sin(i * 9.0 + T * 1.3)) * exp(-0.05 * dn);
+float a = exp(-max(dn - hCap - 5.5, 0.0) * 0.42) * (t > tF ? thru : 1.0);
+return vec4(o * 1.18 * a, a);
+}
+#endif
 if (gF > 0.0) {
 o *= 0.55 + 0.45 * smoothstep(0.0, 0.55, y - gW);
 o += air * 1.6 * (1.0 - smoothstep(0.010, 0.010 + 1.6 * pxY, y - gW)) * (0.55 + 0.45 * sin(i * 9.0 + u_time * u_rise * 1.7));
 }
+#ifdef BARWATER
+if (t > tF) return vec4(o * thru, thru);
+#endif
 return vec4(o, 1.0);
 #else
 #ifdef RIDECUT
@@ -500,9 +519,16 @@ vec4 w = vec4(0.0), m = vec4(0.0);
 gW = (u_water - u_camY) * HSC;
 M = N + 4;
 vec2 q = (c - off) / s, n = vec2(0.0);
+#ifdef BARWATER
+float side = gW > 0.0 ? 1.0 : -1.0;
+float tw = q.y * side > 0.01 ? gW / q.y : -1.0;
+float wet = tw > 0.0 ? (1.0 - smoothstep(5.0, 16.0, tw)) * u_waterIn * smoothstep(0.10, 0.90, abs(gW)) : 0.0;
+float dp = max((c.y - off.y - gW / Z_NEAR * s) * side, 0.0);
+#else
 float tw = q.y < -0.01 ? (gW - u_lift) / q.y : -1.0;
 float wet = tw > 0.0 ? smoothstep(16.0, 5.0, tw - u_reveal * 7.0) * u_waterIn : 0.0;
 float dp = max(off.y + (gW - u_lift) / Z_NEAR * s - c.y, 0.0);
+#endif
 #endif
 for (int k = 0; k < M; k++) {
 #ifdef RIDEWATER
@@ -516,6 +542,10 @@ sin(P.y * 9.0 - P.x * 1.7 + T * 0.7) + 0.5 * sin(P.y * 21.0 + P.x * 3.0 + T * 1.
 vec2 fd = P - vec2(0.1, Z_NEAR);
 float fr = length(fd * vec2(1.0, 0.8));
 n += fd / max(fr, 0.2) * sin(fr * 8.0 - T * 7.0) * 2.4 * u_wake * exp(-fr * 0.75) * smoothstep(0.05, 0.4, fr);
+#ifdef BARWATER
+float hr = fr - u_hit.x * 2.4;
+n += fd / max(fr, 0.2) * sin(hr * 9.0) * exp(-hr * hr * 5.0) * 5.5 * u_hit.y * exp(-u_hit.x * 1.4);
+#endif
 gD = n * vec2(0.0040, 0.010) * (0.22 + 1.8 * min(dp, 0.5));
 gF = -1.0; gY = 2.0 * (gW - u_lift); gT = tw;
 }
@@ -527,10 +557,15 @@ w /= float(N);
 #ifdef RIDEWATER
 if (wet >= 0.003) {
 m *= 0.25;
-vec3 wc = col * (1.0 - 0.45 * m.a) * (1.0 - m.a) + BG * 0.6 * m.a + m.rgb * 0.74 * exp(-dp * 1.5) * smoothstep(-0.48, -0.34, c.y);
+#ifdef BARWATER
+float up = smoothstep(0.0, 0.8, gW), MIR = mix(0.74, 0.40, up), DUP = mix(1.0, 0.42, up);
+#else
+const float MIR = 0.74, DUP = 1.0;
+#endif
+vec3 wc = col * (1.0 - 0.45 * m.a) * (1.0 - m.a) + BG * 0.6 * m.a + m.rgb * MIR * exp(-dp * 1.5) * (1.0 - smoothstep(0.34, 0.48, abs(c.y)));
 vec2 bm = project(rev(vec3(0.0, 2.0 * gW - (u_lnMul - u_camY) * HSC, Z_NEAR))) * s + off;
 vec2 bd = (c - bm + n.x * vec2(0.004, 0.0)) * vec2(30.0, 9.0);
-wc += ACCENT * (0.19 * exp(-dot(bd, bd) * 3.0) + 0.05 * exp(-dot(bd, bd) * 0.35));
+wc += ACCENT * DUP * (0.19 * exp(-dot(bd, bd) * 3.0) + 0.05 * exp(-dot(bd, bd) * 0.35));
 col = col * (1.0 - w.a) + w.rgb + (wc - col) * wet; wetStone = wet * clamp(m.a, 0.0, 1.0) * exp(-dp * 1.2);
 } else
 #endif
@@ -543,7 +578,11 @@ if (u_target > -8.0 && u_tick > 0.0001) {
 vec2 bH = project(rev(vec3(0.0, (u_target - u_camY) * HSC, Z_NEAR))) * s + off;
 float tk = segDist(c, bH - vec2(u_tick, 0.0), bH + vec2(u_tick, 0.0));
 col = mix(col, vec3(0.012), (1.0 - smoothstep(0.0034, 0.0034 + aa * 1.7, tk)) * 0.75 * w.a * u_targetIn);
+#ifdef BARWATER
+col = mix(col, vec3(0.80), (1.0 - smoothstep(0.0011, 0.0011 + aa * 1.7, tk)) * 0.52 * u_targetIn);
+#else
 col = mix(col, vec3(0.80), (1.0 - smoothstep(0.0013, 0.0013 + aa * 1.7, tk)) * 0.95 * u_targetIn);
+#endif
 }
 }
 #else

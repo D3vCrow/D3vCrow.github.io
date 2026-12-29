@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>three tables</title>
+<link rel="preload" as="image" href="./start-well.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./start-table.webp" fetchpriority="high" media="(min-aspect-ratio: 200/209)">
+<link rel="preload" as="image" href="./start-table-tall.webp" fetchpriority="high" media="(max-aspect-ratio: 20/21)">
 <style>
   :root{
     --t0:11.5px; --t1:13.6px; --t2:17px; --t3:20.5px; --t4:25.5px; --t5:32px;
@@ -127,9 +130,105 @@
   .kitfill.on{background:linear-gradient(180deg,#F0693F,#E64D29 50%,#A83417);box-shadow:0 0 9px rgba(230,77,41,.42)}
   .kitfill.on::after{content:'';position:absolute;right:-4px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;
     background:radial-gradient(circle,#FFC2A4 0 18%,#F0693F 48%,#E64D29 100%);box-shadow:0 0 12px 3px rgba(230,77,41,.55)}
+  #far{position:fixed;inset:0;z-index:39;overflow:hidden;pointer-events:none;background:#050505;mix-blend-mode:lighten}
+  #far i{position:absolute;display:block}
+  #far .t{transition:opacity .6s linear,transform .8s linear}
 </style>
 </head>
 <body>
+<div id="far" aria-hidden="true"></div>
+<script>
+(() => {
+  const FARLIGHT = 1, q = new URLSearchParams(location.search), box = document.getElementById('far');
+  const off = ['hallwell', 'titlewell', 'titlewater'].some((k) => q.get(k) === '0') || q.get('full') === '1';
+  if (off || (FARLIGHT === 1 ? q.get('farlight') === '0' : q.get('farlight') !== '1')) { box.remove(); return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* SEAT */
+  const seat = (W, H) => {
+    const tall = H > W * 1.05, Sd = tall ? Math.min(0.47 * W, 0.30 * H) : Math.min(0.302 * W, 0.531 * H), yH = (tall ? 0.440 : 0.459) * H;
+    const yN = tall ? yH + Math.min(0.235 * H, Sd * 1.05) : 0.775 * H, R = tall ? Math.min(0.405 * W, 0.225 * H) : Math.min(0.358 * H, 0.30 * W);
+    const sea = yH + (yN - yH) * 1.46;
+    return { cx: W / 2, yH, yN, Sd, my: (tall ? 0.262 : 0.242) * H, R, sea, floorY: yH + (sea - yH) / 3.9, titleY: tall ? 0.262 * H + 0.86 * R : 0.511 * H,
+      titleW: tall ? 0 : (2 * Sd) / 3.4, youY: tall ? yN + 0.045 * H : 0.806 * H, youR: tall ? Math.max(6, Sd * 0.034) : Sd * 0.021 };
+  };
+  /* SEAT END */
+  const el = (css, into, cls) => { const e = document.createElement('i'); e.style.cssText = css; if (cls) e.className = cls; into.appendChild(e); return e; };
+  const px = (v) => v.toFixed(2) + 'px', disc = (x, y, r) => 'left:' + px(x - r) + ';top:' + px(y - r) + ';width:' + px(2 * r) + ';height:' + px(2 * r) + ';';
+  const TURN = -0.30, PER = -0.0035;                       // the wall's turn (hall.glsl TITLEWELL): so much, and so much a second
+  // the light's own fall-off, as the shader has it: value at rn, in rings of the mouth
+  const core = (n) => { const v = 1.75 * Math.exp(-((n / 0.36) ** 2)) + 0.62 * Math.exp(-((n / 0.72) ** 1.6)) + 0.10 * Math.exp(-((n / 1.9) ** 1.2)); return v > 0.55 ? 0.55 + 0.45 * (1 - Math.exp(-(v - 0.55) / 0.45)) : v; };
+  let share = 0, parts = {}, gone = false;
+  const lay = () => {
+    if (gone) return;
+    const W = innerWidth, H = innerHeight, s = seat(W, H), K = H / 810, S = 6.9 * s.R, wall = 'url(./start-well.webp)';
+    box.textContent = ''; parts = {};
+    // the water: the wall comes back in it, in bands that sway, broad at your feet and fine far away
+    const sea = el('left:0;right:0;top:' + px(s.floorY) + ';bottom:0;overflow:hidden;opacity:0;filter:blur(' + px(1.5 * K) + ')', box, 't'), deep = H - s.floorY;
+    let y = 0;
+    for (let n = 0; y < deep; n++) {
+      const h = Math.max(3, 3.2 * K + 0.052 * y), a = still ? 0 : Math.min(11, 1.2 + 0.050 * y) * K;
+      const band = el('left:' + px(-a) + ';right:' + px(-a) + ';top:' + px(y) + ';height:' + px(h + 0.6) + ';overflow:hidden', sea);
+      // (what this band shows: the wall upside down, seen from a little nearer)
+      el('left:' + px(s.cx - S / 2 + a) + ';top:' + px(s.floorY - s.my - S / 2 - y) + ';width:' + px(S) + ';height:' + px(S) + ';background:' + wall + ' 0 0/100% 100%;transform:scaleY(-1) rotate(' + TURN + 'rad)', band);
+      if (a) band.animate([{ transform: 'translateX(' + px(-a) + ')' }, { transform: 'translateX(' + px(a) + ')' }], { duration: 2700, delay: -5400 - 390 * n, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+      y += h;
+    }
+    el('inset:0;background:linear-gradient(#050505,rgba(5,5,5,.30) 26%,rgba(5,5,5,.62))', sea);
+    parts.sea = sea;
+    // the wall, twice: what the light finds first, and as far as it reaches at the end
+    const up = el('left:0;right:0;top:0;height:' + px(s.floorY) + ';overflow:hidden', box);
+    for (const [k, m] of [['far', ''], ['near', 'radial-gradient(circle closest-side,#000 30%,transparent 56%)']]) {
+      const w = el(disc(s.cx, s.my, S / 2) + 'background:' + wall + ' 0 0/100% 100%;opacity:0' + (m ? ';-webkit-mask-image:' + m + ';mask-image:' + m : ''), up, 't');
+      w.style.rotate = TURN + 'rad';
+      if (!still) { const an = w.animate([{ rotate: TURN + 'rad' }, { rotate: TURN + PER * 120 + 'rad' }], { duration: 120000, fill: 'forwards' }); an.startTime = 0; }
+      parts[k] = w;
+    }
+    // its foot stands in the dark, and so does the stone behind the title
+    el('inset:0;background:linear-gradient(transparent ' + px(s.yH - 0.16 * s.R) + ',#050505)', up);
+    el('left:' + px(s.cx - s.Sd) + ';width:' + px(2 * s.Sd) + ';top:' + px(s.yH - s.R) + ';height:' + px(2 * s.R) + ';background:radial-gradient(closest-side,rgba(5,5,5,.80),rgba(5,5,5,.45) 40%,transparent 88%)', up);
+    // the table: it stands before the water, so it is there as a dark thing first
+    const top = s.yH + (s.yN - s.yH) / 3.4, f = s.Sd / 3.4, ap = Math.round(H * (tall(W, H) ? 0.012 : 0.017)), X = (v) => px(s.cx + v), b = 0.955 * s.Sd;
+    el('inset:0;background:#050505;clip-path:polygon(' + [[-f, top], [f, top], [s.Sd, s.yN], [s.Sd, s.yN + ap], [b, s.yN + ap], [b, H], [-b, H], [-b, s.yN + ap], [-s.Sd, s.yN + ap], [-s.Sd, s.yN]].map((c) => X(c[0]) + ' ' + px(c[1])).join(',') + ')', box);
+    parts.table = el('left:' + px(s.cx - 1.005 * s.Sd) + ';width:' + px(2.01 * s.Sd) + ';top:' + px(s.yH + 0.285 * (s.yN - s.yH)) + ';height:' + px(1.175 * (s.yN - s.yH)) + ';background:url(' + (tall(W, H) ? './start-table-tall.webp' : './start-table.webp') + ') 0 0/100% 100%;opacity:0', box, 't');
+    // where the block goes into the water, and your light in it
+    parts.foot = el('left:' + X(-b) + ';width:' + px(2 * b) + ';top:' + px(s.sea) + ';bottom:0;opacity:0;background:radial-gradient(ellipse ' + px(s.youR * 1.7) + ' ' + px(s.youR * 9) + ' at 50% ' + px(s.sea - s.youY) + ',rgba(150,50,26,.85),rgba(120,38,20,.42) 45%,transparent),linear-gradient(90deg,transparent,rgba(255,249,238,.42) 50%,transparent) 0 0/100% 1px no-repeat,linear-gradient(rgba(255,249,238,.055),rgba(255,249,238,.018) 55%,transparent)', box, 't');
+    // the light
+    const far = 3.2, r = far * 0.37 * s.R, stops = [];
+    for (let i = 0; i <= 26; i++) { const u = (i / 26) ** 1.7; stops.push('rgba(255,249,238,' + (core(u * far) * (1 - u ** 6)).toFixed(4) + ') ' + (u * 100).toFixed(2) + '%'); }
+    parts.lamp = el(disc(s.cx, s.my, r) + 'background:radial-gradient(closest-side,' + stops.join(',') + ');transform:scale(.04)', box, 't');
+    // the ember, and the light that is on it before the lamp is
+    const e = s.youR, E = 9 * e, em = [];
+    for (let i = 0; i <= 18; i++) { const d = (i / 18) ** 1.6 * 9, g = 0.34 * Math.exp(-d * d / 5) + 0.10 * Math.exp(-d / 5.5) * (1 - (d / 9) ** 4), c = 0.95 * Math.exp(-d * d / 0.42); em.push('rgb(' + [0.902 * g + c, 0.302 * g + 0.60 * c, 0.161 * g + 0.38 * c].map((v) => Math.min(255, Math.round(v * 255))).join(',') + ') ' + ((d / 9) * 100).toFixed(2) + '%'); }
+    parts.you = el(disc(s.cx, s.youY, E) + 'background:radial-gradient(closest-side,' + em.join(',') + ');mix-blend-mode:lighten', box);
+    if (!still) parts.you.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: 1963, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    // the title, where the game will set it (app.ts fitTitle)
+    const t = el('left:0;right:0;top:' + px(s.titleY) + ';transform:translateY(-100%);text-align:center;font-style:normal;letter-spacing:.22em;color:#DCD7D0;font-size:clamp(17px,1.55vw,30px);opacity:.62', box);
+    const w = document.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap'; w.textContent = 'THREE TABLES'; t.appendChild(w);
+    const cs = getComputedStyle(w), base = parseFloat(cs.letterSpacing) || 0, fit = base + (s.titleW - w.getBoundingClientRect().width) / (w.textContent.length - 1), ls = fit < 0.05 * parseFloat(cs.fontSize) ? base : fit;
+    w.style.letterSpacing = ls.toFixed(3) + 'px'; w.style.marginRight = (-ls).toFixed(3) + 'px';
+    grow();
+  };
+  const tall = (W, H) => H > W * 1.05;
+  // how far the light is: the share of the game's files that are here, and never less than its own slow growing (one file is a third of the game)
+  const grow = () => {
+    if (!parts.lamp) return;
+    const p = still ? 0.6 : gone ? 1 : Math.max(share, 0.76 * (1 - Math.exp(-performance.now() / 800)) + 0.17 * (1 - Math.exp(-performance.now() / 6000))), up = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    parts.lamp.style.transform = 'scale(' + (0.12 + 0.60 * p ** 1.25).toFixed(3) + ')';
+    parts.near.style.opacity = (0.12 + 0.46 * up(0.05, 0.85)).toFixed(3); parts.far.style.opacity = (0.05 + 0.47 * up(0.12, 1)).toFixed(3);
+    parts.sea.style.opacity = (0.10 + 0.48 * up(0.05, 1)).toFixed(3); parts.foot.style.opacity = (0.25 + 0.6 * up(0.05, 0.95)).toFixed(3); parts.table.style.opacity = (0.24 + 0.32 * up(0.05, 0.95)).toFixed(3);
+  };
+  const FILES = 69; let n = 0, watch = null;
+  try { watch = new PerformanceObserver((l) => { n += l.getEntries().length; share = Math.min(0.94, n / FILES); }); watch.observe({ type: 'resource', buffered: true }); } catch (e) { share = 0.6; }
+  addEventListener('resize', lay);
+  requestAnimationFrame(() => setTimeout(lay));           // (the page's own black is painted first, so a slow phone never waits on a white page)
+  const beat = still ? 0 : setInterval(grow, 420);
+  // THE HAND-OVER (app.ts hallFrame): `lit` = the game's own light has begun, `go` = this one leaves over so many ms
+  window.__far = {
+    lit() { share = 1; clearInterval(beat); if (parts.lamp) { grow(); parts.lamp.style.transform = 'scale(1)'; } },
+    go(ms) { if (gone) return; gone = true; removeEventListener('resize', lay); if (watch) watch.disconnect(); clearInterval(beat); const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.max(1, ms), easing: 'ease-in-out', fill: 'forwards' }); a.onfinish = () => box.remove(); },
+  };
+})();
+</script>
 <div id="stage">
   <div id="body"></div>
   <div id="btns"></div>

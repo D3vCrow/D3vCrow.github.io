@@ -126,6 +126,20 @@ L *= mix(exp(-under * 0.0046), 1.0, 0.05) * mix(0.80, 1.0, cap);
 for (int i = 0; i < 3; i++) {
 vec4 q = u_plq[i];
 if (q.z < 1.0) continue;
+#ifdef PICKSTONE
+vec2 b = p - q.xy; float hot = 0.86 + 0.26 * u_doors[i], aa = 1.2 / px, t = (b.y - q.w) / 6.5;
+float grain = 1.0 + 0.030 * (hash21(floor(p * 1.7)) - 0.5) * 2.0;
+if (t < 1.0 && t >= 0.0 && abs(b.x) < q.z - 8.0 * t) { L = mix(0.40, 0.24, t) * grain * hot; cap = max(cap, 0.6); }
+else if (abs(b.x) < q.z && abs(b.y) < q.w) {
+float v = (b.y + q.w) / (2.0 * q.w), side = q.z - abs(b.x);
+L = mix(0.075, 0.205, smoothstep(0.0, 0.85, v)) * grain * hot;
+L += 0.26 * (1.0 - smoothstep(0.3, 0.3 + aa, q.w - b.y)) * hot + 0.05 * (1.0 - smoothstep(0.4, 0.4 + aa, side)) * step(b.x, 0.0);
+} else {
+vec2 e = max(abs(b - vec2(0.0, -2.5)) - q.zw, 0.0); float d = length(e);
+L *= 1.0 - 0.80 * (1.0 - cap) * (1.0 - smoothstep(0.0, 9.0, d));
+}
+continue;
+#endif
 vec2 e = abs(p - q.xy) - q.zw; float d = max(e.x, e.y);
 if (d < 0.0) L = 0.070 + 0.12 * (1.0 - smoothstep(0.5, 0.5 + 1.2 / px, abs(d + 3.0)));
 else L *= 1.0 - 0.55 * (1.0 - cap) * (1.0 - smoothstep(0.0, 3.0, d));
@@ -197,6 +211,49 @@ z = zn + 1e-3;
 }
 return vec4(0.0);
 }
+#if defined(ROSEWIN) && !defined(RIDEEND)
+uniform vec2 u_rose;
+float glassAt(vec2 q) {
+vec2 p = q - 0.5;
+if (u_fam > 2.5) { p = abs(p) * 0.885; if (p.y > p.x) p = p.yx; return min(length(p - vec2(0.245, 0.0)) - 0.205, length(p) - 0.165) < 0.0 ? 0.92 : 0.58; }
+if (u_fam > 1.5) return 0.94;
+if (u_fam > 0.5) { vec2 u = abs(vec2(0.932 * p.x - 0.3625 * p.y, 0.3625 * p.x + 0.932 * p.y)), w = abs(vec2(0.6967 * p.x - 0.7174 * p.y, 0.7174 * p.x + 0.6967 * p.y)); return max(w.x, w.y) < 0.170 ? 1.04 : max(u.x, u.y) < 0.386 ? 0.84 : 0.62; }
+float a = length(q), b = length(1.0 - q); return a < 1.0 && b < 1.0 ? (a < 0.70 || b < 0.70 ? 0.94 : 1.08) : 0.90;
+}
+float leadAt(vec2 q) {
+#ifdef PLANSIGN
+vec2 p = abs(q - 0.5); if (p.y > p.x) p = p.yx;
+if (u_fam > 2.5) { p *= 0.885; return abs(min(length(p - vec2(0.245, 0.0)) - 0.205, length(p) - 0.165)); }
+float d = planCut(q, 0.0, u_fam);
+if (u_fam > 1.5) return min(d, min(q.y, 1.0 - q.y) + 0.010);
+if (u_fam > 0.5 && p.x > 0.225 && p.x < 0.420) d = min(d, p.y + 0.012);
+return d;
+#else
+return 0.5 - 0.47 * relief(q, 60.0, 0.03);
+#endif
+}
+vec3 sky(vec2 p, float ed) {
+const float N = 20.0, TAU = 6.2831853;
+vec2 m = p - u_coin.xy; float R = u_coin.z, r = length(m), rr = r / R, e = 1.0 / u_s, a = atan(m.y, m.x), k = R / 200.0;
+vec3 c = BG + ed * LAMP * mix(0.25, 1.0, u_rose.x) * (0.20 * exp(-max(r - R, 0.0) / (40.0 * k)) + 0.070 * exp(-max(r - R, 0.0) / (190.0 * k)));
+vec2 t = vec2(a, -log(max(rr, 0.004) / 0.850)) / TAU * N + vec2(0.0, u_rose.y), id = floor(t), q = fract(t);
+if (mod(id.x + id.y, 2.0) > 0.5) q.x = 1.0 - q.x;
+float px = TAU * r / N * u_s, dl = leadAt(q), th = 0.030 + 0.5 / px, seen = smoothstep(2.4, 6.0, px), lead = (1.0 - smoothstep(th * px - 0.6, th * px + 0.6, dl * px)) * seen, core = exp(-rr * rr * mix(16.0, 4.2, u_rose.x));
+float thick = mix(0.86, (u_fam > 2.5 ? 0.90 + 0.10 * smoothstep(th, th + 0.05, dl) : 0.84 + 0.16 * smoothstep(th, th + 0.14, dl)) * glassAt(q), seen), cloud = 0.93 + 0.045 * sin(m.x * 0.021 + 1.7 * sin(m.y * 0.016)) + 0.035 * sin(m.y * 0.033 - 1.3 * sin(m.x * 0.024 + 1.0));
+float L = mix(0.76, 1.22, core) * thick * cloud * mix(0.16, 1.0, u_rose.x);
+vec3 g = mix(LAMP * vec3(0.98, 0.97, 0.95), LAMP, core) * L * (1.0 - 0.93 * lead);
+float b = a / TAU * 40.0, j = (0.5 - abs(fract(b) - 0.5)) * TAU * r / 40.0, in1 = clamp((rr - 0.855) / 0.145, 0.0, 1.0);
+float S = (0.150 + 0.050 * hash21(vec2(floor(b), 3.0))) * mix(1.0, 0.62, smoothstep(0.55, 1.0, in1)) + 0.34 * mix(0.20, 1.0, u_rose.x) * exp(-in1 * 9.0) + 0.05 * smoothstep(0.62, 0.66, in1) * (1.0 - smoothstep(0.70, 0.74, in1));
+S *= 1.0 - 0.60 * (1.0 - smoothstep(0.7 * k, 0.7 * k + e, j)); S *= 0.80 + 0.28 * m.y / R;
+vec3 w = mix(g, inkRamp(S), smoothstep(0.850 * R - e, 0.850 * R + e, r));
+w *= 1.0 - 0.75 * (1.0 - smoothstep(1.0 * k, 1.0 * k + e, abs(r - 0.846 * R)));
+float on = (1.0 - smoothstep(R - e, R + e, r)) * mix(0.30, 1.0, smoothstep(0.0, 46.0, p.y)), sit = 0.80 * exp(-max(r - R, 0.0) / (9.0 * k)) * smoothstep(0.0, 46.0, p.y);
+#ifdef RIDEROOM
+g_al = max(on, sit); c = mix(c, BG, sit * 0.75);
+#endif
+return mix(c, w, on);
+}
+#else
 vec3 sky(vec2 p, float ed) {
 vec2 m = p - u_coin.xy; float r = length(m), R = u_coin.z, e = 1.0 / u_s, a = atan(m.y, m.x), k = R / 200.0;
 vec3 c = BG + ed * vec3(0.90, 0.88, 0.84) * (0.13 * exp(-max(r - R, 0.0) / (62.0 * k)) + 0.035 * exp(-max(r - R, 0.0) / (240.0 * k)));
@@ -214,6 +271,7 @@ g_al = on;
 #endif
 return mix(c, inkRamp(L * 0.82), on);
 }
+#endif
 void doors(vec2 p, inout vec3 c, float ed) {
 for (int i = 0; i < 3; i++) {
 #ifdef RIDEEND
@@ -229,9 +287,17 @@ float n = length((q - vec2(0.0, 22.0)) * vec2(1.0, 0.8));
 g_al = max(g_al, (1.0 - smoothstep(18.0 - e, 18.0 + e, r)) * up * 0.94);
 #endif
 #ifndef RIDEEND
+#ifdef ROSEWIN
+float bk1 = p.y > H(clamp(p.x, 0.0, END - 1.0)) ? 1.0 : 0.0; c *= 1.0 - 0.60 * bk1 * exp(-n * n * 0.00120);
+#else
 if (p.y > H(clamp(p.x, 0.0, END - 1.0))) c *= 1.0 - 0.42 * exp(-n * 0.022);
 #endif
+#endif
+#if defined(ROSEWIN) && !defined(RIDEEND)
+c += ed * LAMP * 0.34 * gl * exp(-n * 0.035) * (1.0 - 0.6 * bk1 * smoothstep(u_coin.z, u_coin.z - 30.0, length(p - u_coin.xy)));
+#else
 c += ed * LAMP * 0.34 * gl * exp(-n * 0.035);
+#endif
 c = mix(c, inkRamp(0.075), (1.0 - smoothstep(18.0 - e, 18.0 + e, r)) * up * 0.94);
 c = mix(c, inkRamp(0.55 * (r > 13.0 ? 1.4 : 1.0)), (1.0 - smoothstep(14.5 - e, 14.5 + e, r)) * up);
 #ifdef RIDEEND
@@ -267,6 +333,13 @@ float al = 0.0;
 vec3 acc = vec3(0.0);
 vec2 g = gl_FragCoord.xy / u_res;
 float ed = smoothstep(0.0, 0.10, g.x) * (1.0 - smoothstep(0.90, 1.0, g.x)) * (1.0 - smoothstep(0.70, 1.0, g.y));
+#ifdef ROSEWIN
+vec2 pc = (gl_FragCoord.xy - vec2(u_x0, u_floor)) / u_s; if (pc.y < 0.0) pc.y = 0.01;
+vec3 air = LAMP * 0.085 * u_rose.x * ed * exp(-dot(pc - u_coin.xy, pc - u_coin.xy) / (u_coin.z * u_coin.z * 0.20)) * smoothstep(0.0, 110.0, pc.y), behind = sky(pc, ed) + air;
+#ifdef RIDEROOM
+float bal = g_al;
+#endif
+#endif
 for (int n = 0; n < 6; n++) {
 vec2 o = vec2(fract(0.5 + float(n) * 0.7549), fract(0.5 + float(n) * 0.5698));
 vec2 p = (floor(gl_FragCoord.xy) + o - vec2(u_x0, u_floor)) / u_s;
@@ -275,7 +348,14 @@ vec4 st = stones(p);
 #ifdef RIDEROOM
 g_al = 1.0;
 #endif
+#ifdef ROSEWIN
+vec3 c = st.a > 0.0 ? st.rgb + air : behind;
+#ifdef RIDEROOM
+if (st.a <= 0.0) g_al = bal;
+#endif
+#else
 vec3 c = st.a > 0.0 ? st.rgb : sky(p, ed);
+#endif
 doors(p, c, ed);
 float bk = 0.5 + 0.5 * u_doork, r = length(p - vec2(-34.0, BASE + 8.0 * bk)) / bk;
 c += ACCENT * 0.62 * exp(-r * 0.085) * u_stone; c = mix(c, ACCENT, (1.0 - smoothstep(5.4, 6.4, r)) * u_stone);

@@ -56,7 +56,7 @@ void main() {
         under += vec3(1.0, 0.30, 0.14) * 1.15 * max(k.r - 1.30 * k.g, 0.0);                    // (the ball burns on under water: it is the player)
         float mir = mix(0.30, 0.82, exp(-d * 0.030)) * (1.0 - 0.42 * k.a);
         c = mix(BG, up, mir * exp(-d * 0.0046)) + under * (1.0 - 0.45 * exp(-d * 0.050));
-        al = max(max(k.a * 0.93, ua * mir * exp(-d * 0.0046)), 0.22 * (1.0 - exp(-d * 0.02)));      // (the water itself is a little darker than the wall it shows)
+        al = max(max(k.a * 0.93, ua * mir * exp(-d * 0.0046)), 0.22 * (1.0 - exp(-d * 0.02)) * smoothstep(0.0, 0.12, g.x) * (1.0 - smoothstep(0.88, 1.0, g.x)));      // (the water itself is a little darker than the wall it shows)
         // the backs of the ripples catch the mist: fine lines far off, wide soft ones near
         float back = smoothstep(0.10, 0.62, n) * (1.0 - smoothstep(0.62, 1.10, n));
         c += ed * LAMP * back * (1.0 - exp(-d * 0.10)) * (0.120 * exp(-d * 0.030) + 0.022 * exp(-d * 0.0075)) * exp(-sq((p.x - 470.0) / 640.0));
