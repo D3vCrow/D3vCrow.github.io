@@ -231,6 +231,7 @@ float gW = -1e4;
 float gY = 0.0, gF = 1.0;
 float gT = 0.0;
 float g_al = 1.0;
+float gS = 0.0;
 vec2 gD = vec2(0.0);
 #endif
 vec4 wallAt(vec2 c, float s, vec2 off, vec3 air) {
@@ -255,6 +256,9 @@ float t = max(0.05, (-WBUTT - 0.01 - u0) / gu), tEnd = min((WUMAX - u0) / gu, 42
 t = max(t, gT);
 #ifdef BARWATER
 float tF = gF > 0.0 && R.y * gW > 0.0 ? (gW - E.y) / R.y : 1e9, thru = 1.0 - smoothstep(0.25, 1.10, abs(gW));
+#ifdef RIDESTONE
+if (gS > 0.5) t = max(t, tF); else
+#endif
 if (thru < 0.004) tEnd = min(tEnd, tF);
 #else
 if (gF > 0.0 && R.y < 0.0) tEnd = min(tEnd, (gW - E.y) / R.y);
@@ -293,6 +297,9 @@ float hCap = butt ? WCAP + 0.12 : WCAP;
 float key = up ? 1.0 : first ? 0.55 : 0.0;
 float seen = clamp(u_lift / 2.0, 0.0, 1.0);
 vec3 o;
+#ifdef RIDESTONE
+float ri = wh1(sAbs * 5.3 + 2.0), rl = wh1(sAbs * 2.1 + 0.7) < 0.5 ? -1.0 : 1.0, hit = 0.25 * (0.55 + 0.85 * ri) * (gF < 0.0 ? 0.35 : 1.0);
+#endif
 if (face == 0) {
 float W = 1.044, x = al * W, ex = min(al, 1.0 - al) * W, pxX = pxI * W;
 bool cap = dn < hCap;
@@ -302,11 +309,19 @@ float fine = smoothstep(5.0, 18.0, 1.0 / pxI), under = max(dn - hCap, 0.0);
 float bev = cap ? 0.045 : 0.060, jn = 0.012;
 float dT = fy, dB = hS - fy, m = min(min(dT, dB), ex);
 float id = wh2(sAbs, r + 3.0);
-float body = cap ? mix(0.245, 0.76, key) * mix(1.0, mix(0.80, 0.78, key), seen) * mix(1.14, 0.66, fy / hS)
+float body = cap ? mix(0.245, 0.76, key) * mix(1.0, mix(0.80, 0.78, key), seen) *
+#ifdef RIDESTONE
+mix(1.08, 0.80, fy / hS)
+#else
+mix(1.14, 0.66, fy / hS)
+#endif
 : mix(0.170, 0.33, key) * (0.90 + 0.20 * id);
 float edge = m == dT ? (cap ? 1.35 : 1.12) : m == dB ? (cap ? 0.45 : 0.80) : (al < 0.5 ? 1.10 : 0.50);
 float soft = max(pxY, pxX);
 float L = mix(body * edge, body, smoothstep(bev - soft, bev + soft, m));
+#ifdef RIDESTONE
+if (cap) L *= 1.0 + hit * (0.12 + chisel(rl * x + (1.3 * ri - 0.65) * fy + 31.0 * ri, fy, soft, 0.40)) * smoothstep(bev * 0.6, bev * 1.4, m);
+#endif
 #ifdef RIDECUT
 if (false) {
 #else
@@ -340,6 +355,9 @@ wid = u_fam < 2.5 ? mix(0.030, 0.090, smoothstep(0.6, 4.0, dn + (fract(wy) - 0.5
 }
 #ifdef RIDEWATER
 if (gF < 0.0) f2 *= 0.30;
+#ifdef RIDESTONE
+if (gS > 0.5) f2 *= 0.30;
+#endif
 #endif
 float cu = wRelief(u_fam, q, sz, wid), lp = wRelief(u_fam, clamp(q + vec2(0.0, 2.2 / max(sz.y, 1.0)), 0.0, 1.0), sz, wid);
 L *= 1.0 - 0.66 * cu * f2;
@@ -362,6 +380,10 @@ float body = mix(0.135, 0.32, key) * mix(1.10, 0.70, clamp((u - un) / max(uf - u
 if (u < 0.0) body = mix(0.200, 0.46, key);
 float L = body * (dn < hCap ? 1.0 : 0.62);
 L *= mix(exp(-max(dn - hCap, 0.0) * (u < 0.0 ? 0.50 : 0.45)), 1.0, 0.03);
+#ifdef RIDESTONE
+L *= 1.0 + hit * (0.12 + chisel(rl * u + (0.9 - 1.5 * ri) * dn + 17.0 * ri, dn, max(pxY, px * t / max(abs(gu), 0.05)), 0.40));
+L *= 1.0 - 0.50 * (1.0 - smoothstep(0.012, 0.012 + 1.4 * pxY, abs(dn - hCap)));
+#endif
 int kn = k + (gi > 0.0 ? -1 : 1);
 if (u >= 0.0 && kn >= 0 && kn <= kMax) L *= 0.66 + 0.34 * smoothstep(0.0, 0.42, y - wTop(kn));
 float sh = 1.0 - smoothstep(0.018, 0.018 + 1.3 * pxY, dn);
@@ -380,6 +402,9 @@ shade = max(shade, smoothstep(-0.10, 0.16, wTop(kk) - top - dist * 0.95));
 }
 if (k < kMax) shade = max(shade, 0.55 * smoothstep(0.10, 0.5, wTop(k + 1) - top) * exp(-(1.0 - al) * W * 5.0));
 L *= 1.0 - mix(0.45, 0.58, seen) * shade;
+#ifdef RIDESTONE
+L *= 1.0 + 0.8 * hit * (0.12 + chisel(rl * al * W + 23.0 * ri, u, max(pp, pxU * 0.5), 0.40));
+#endif
 float sh = 1.0 - smoothstep(0.020, 0.020 + pp, u - un);
 L = mix(L, mix(0.42, 1.0, key), sh * 0.85);
 o = inkRamp(L);
@@ -405,6 +430,9 @@ float T = u_time * u_rise, dep = max(gW - y, 0.0);
 float net = sin(i * 1.7 + y * 1.3 + T * 0.8) + sin(i * 2.9 - y * 0.8 - T * 0.6) + sin(i * 0.9 + y * 2.3 + T * 0.5); net = 1.0 - min(abs(net) * 1.1, 1.0);
 o *= (0.66 + 0.75 * net * net * exp(-dep * 0.10)) * (0.55 + 0.45 * exp(-dep * 0.055)) * vec3(0.95, 0.985, 1.0);
 o += vec3(0.86, 0.84, 0.80) * 0.34 * exp(-abs(dep - 0.05 - 0.035 * sin(i * 5.0 + T * 1.9)) / (0.030 + 1.2 * pxY)) * (0.55 + 0.45 * sin(i * 9.0 + T * 1.3)) * exp(-0.05 * dn);
+#ifdef RIDESTONE
+if (gS > 0.5) { if (face == 0) o *= 1.0 - 0.55 * smoothstep(0.42, 0.50, abs(al - 0.5)); float a = exp(-max(dn - hCap - 1.0, 0.0) * 0.8) * exp(-dep * 0.45); return vec4(o * a, a); }
+#endif
 float a = exp(-max(dn - hCap - 5.5, 0.0) * 0.42) * (t > tF ? thru : 1.0);
 return vec4(o * 1.18 * a, a);
 }
@@ -518,6 +546,10 @@ vec4 w = vec4(0.0), m = vec4(0.0);
 #ifdef RIDEWATER
 gW = (u_water - u_camY) * HSC;
 M = N + 4;
+#ifdef RIDESTONE
+vec4 b = vec4(0.0);
+if (gW < 0.0) M = N + 8;
+#endif
 vec2 q = (c - off) / s, n = vec2(0.0);
 #ifdef BARWATER
 float side = gW > 0.0 ? 1.0 : -1.0;
@@ -549,8 +581,14 @@ n += fd / max(fr, 0.2) * sin(hr * 9.0) * exp(-hr * hr * 5.0) * 5.5 * u_hit.y * e
 gD = n * vec2(0.0040, 0.010) * (0.22 + 1.8 * min(dp, 0.5));
 gF = -1.0; gY = 2.0 * (gW - u_lift); gT = tw;
 }
+#ifdef RIDESTONE
+if (k == N + 4) { gF = 1.0; gY = 0.0; gT = 0.0; gS = 1.0; gD = n * vec2(0.0016, 0.0030) * (0.3 + 1.2 * min(dp, 0.5)); }
 #endif
-vec4 r = wallAt(c + p * (N == 8 && k < N ? W8[k] : W4[k < N ? k : k - N]), s, off, air);
+#endif
+vec4 r = wallAt(c + p * (N == 8 && k < N ? W8[k] : W4[k < N ? k : (k - N) & 3]), s, off, air);
+#ifdef RIDESTONE
+if (k >= N + 4) { b += r; continue; }
+#endif
 if (k < N) w += r; else m += r;
 }
 w /= float(N);
@@ -562,11 +600,18 @@ float up = smoothstep(0.0, 0.8, gW), MIR = mix(0.74, 0.40, up), DUP = mix(1.0, 0
 #else
 const float MIR = 0.74, DUP = 1.0;
 #endif
-vec3 wc = col * (1.0 - 0.45 * m.a) * (1.0 - m.a) + BG * 0.6 * m.a + m.rgb * MIR * exp(-dp * 1.5) * (1.0 - smoothstep(0.34, 0.48, abs(c.y)));
+vec3 thr = col;
+#ifdef RIDESTONE
+b *= 0.25; gS = 0.0; thr = col * (1.0 - 0.6 * b.a) + b.rgb * 0.85;
+#endif
+vec3 wc = thr * (1.0 - 0.45 * m.a) * (1.0 - m.a) + BG * 0.6 * m.a + m.rgb * MIR * exp(-dp * 1.5) * (1.0 - smoothstep(0.34, 0.48, abs(c.y)));
 vec2 bm = project(rev(vec3(0.0, 2.0 * gW - (u_lnMul - u_camY) * HSC, Z_NEAR))) * s + off;
 vec2 bd = (c - bm + n.x * vec2(0.004, 0.0)) * vec2(30.0, 9.0);
 wc += ACCENT * DUP * (0.19 * exp(-dot(bd, bd) * 3.0) + 0.05 * exp(-dot(bd, bd) * 0.35));
 col = col * (1.0 - w.a) + w.rgb + (wc - col) * wet; wetStone = wet * clamp(m.a, 0.0, 1.0) * exp(-dp * 1.2);
+#ifdef RIDESTONE
+wetStone = max(wetStone, 0.8 * wet * clamp(b.a, 0.0, 1.0));
+#endif
 } else
 #endif
 col = col * (1.0 - w.a) + w.rgb;
@@ -577,7 +622,13 @@ if (u_locked > -8.0) col = mix(col, ACCENT * 0.75, (1.0 - smoothstep(0.0009, 0.0
 if (u_target > -8.0 && u_tick > 0.0001) {
 vec2 bH = project(rev(vec3(0.0, (u_target - u_camY) * HSC, Z_NEAR))) * s + off;
 float tk = segDist(c, bH - vec2(u_tick, 0.0), bH + vec2(u_tick, 0.0));
-col = mix(col, vec3(0.012), (1.0 - smoothstep(0.0034, 0.0034 + aa * 1.7, tk)) * 0.75 * w.a * u_targetIn);
+col = mix(col, vec3(0.012), (1.0 - smoothstep(0.0034, 0.0034 + aa * 1.7, tk)) *
+#ifdef RIDESTONE
+0.30
+#else
+0.75
+#endif
+* w.a * u_targetIn);
 #ifdef BARWATER
 col = mix(col, vec3(0.80), (1.0 - smoothstep(0.0011, 0.0011 + aa * 1.7, tk)) * 0.52 * u_targetIn);
 #else
