@@ -67,8 +67,8 @@ float xc = x0 + (floor((x - x0) / w) + 0.5) * w, m = y < 110.0 ? 0.0 : y < 218.0
 float lo = m < 0.5 ? 0.0 : m < 1.5 ? 116.0 : 224.0;
 #ifdef RIDEEND
 float top = min(m < 0.5 ? 104.0 : m < 1.5 ? 212.0 : 290.0, u_low[xc < 349.0 ? 0 : xc < 560.0 ? 1 : xc < 727.0 ? 2 : 3] - 24.0);
-if (top - lo < 34.0) return vec4(0.0);
-r = min(r, top - lo) * smoothstep(30.0, 66.0, top - lo);
+if (top - lo < 56.0) return vec4(0.0);
+r = min(r, top - lo) * smoothstep(52.0, 60.0, top - lo);
 return vec4(xc, r, m < 0.5 ? -900.0 : lo, top);
 #else
 float top = min(m < 0.5 ? 104.0 : m < 1.5 ? 212.0 : 290.0, H(xc - r) - 27.0);

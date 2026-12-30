@@ -1,4 +1,4 @@
-const MASON=1;const asked=typeof location==="undefined"?null:new URLSearchParams(location.search).get("mason");export const MASON_ON=MASON===1?asked!=="0":asked==="1";export const MASON_FN=!MASON_ON?"":`
+const MASON=1;const asked=typeof location==="undefined"?null:new URLSearchParams(location.search).get("mason");export const MASON_ON=MASON===1?asked!=="0":asked==="1";const ONEHAND=1;const askedHand=typeof location==="undefined"?null:new URLSearchParams(location.search).get("onehand");export const ONEHAND_ON=ONEHAND===1?askedHand!=="0":askedHand==="1";export const MASON_FN=!MASON_ON?"":`
 float mh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float dent(vec2 q, float w) {
   q = vec2(q.x * 0.82 + q.y * 0.57, q.y * 0.82 - q.x * 0.57) * vec2(1.0, 2.7);      // (they slant, all by one hand)
