@@ -48,7 +48,7 @@ vec3 air(vec3 col, float sh, bool sky) {
   col = mix(col, 0.55 + 0.45 * (1.0 - exp(-(col - 0.55) / 0.45)), step(0.55, col));
   return max(col, vec3(0.0)) + (h2(gl_FragCoord.xy + 0.37) - 0.5) / 255.0;
 }
-`;const SKY_VS="#version 300 es\nvoid main(){gl_Position=vec4(float(gl_VertexID & 1) * 4.0 - 1.0, float(gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0);}";const SKY_FS="#version 300 es\nprecision highp float;\nout vec4 o_;"+COMMON+"void main() { vec2 p = fromEye(); o_ = vec4(air(vec3(0.0), shaftOf(atan(p.y, p.x)), true), 1.0); }";const VS=`#version 300 es
+`;const SKY_VS="#version 300 es\nvoid main(){gl_Position=vec4(float(gl_VertexID & 1) * 4.0 - 1.0, float(gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0);}";const SOFTSTART=1;const SO_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("softstart");export const SOFTSTART_ON=SOFTSTART===1?SO_!=="0":SO_==="1";const SKY_FS="#version 300 es\nprecision highp float;\nout vec4 o_;"+COMMON+"void main() { vec2 p = fromEye(); o_ = vec4(air(vec3(0.0), shaftOf(atan(p.y, p.x)), true), 1.0); }";const VS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 a_p; layout(location=1) in vec3 a_n; layout(location=2) in vec2 a_id; layout(location=3) in vec3 a_q;
 uniform vec2 u_res; uniform vec3 u_pp, u_co; uniform vec4 u_bd; uniform vec4 u_ph; uniform float u_eye, u_time; uniform highp sampler2D u_st; uniform float u_screw, u_cut;
@@ -205,7 +205,7 @@ void main() {
     float bed = step(4.5, part) * step(part, 5.5) * step(0.80, v) * (1.0 - other), ac = clamp((h - 0.040 * z) / (0.084 * z), 0.0, 1.0), cap = 0.10 * (1.0 - sqrt(max(0.0, 1.0 - sq(2.0 * ac - 1.0)))) * bed;
     // (it begins at the lower edge of what pours over the sill, turns the corner in a curve, narrow at the ledge's edge, and fills the ledge as it goes)
     float far_ = smoothstep(2.4, 3.6, b), new_ = smoothstep(0.0, 0.62, q_ - u_road.x), thin = mix(1.0, smoothstep(0.62 - 0.90 * new_, 0.70 - 0.90 * new_, ac), bed), up_ = mix(0.55 + 0.45 * new_, 1.0, bed);
-    float on = smoothstep(-0.004, 0.004, q_ - u_road.x - 0.010 - 0.110 * sq(1.0 - ac) * bed) * thin * up_ * (1.0 - smoothstep(u_road.y - cap - 0.02, u_road.y - cap, q_)) * u_road.w, head = exp(-max(0.0, u_road.y - q_) / 0.10);
+    float on = `+(SOFTSTART_ON?"mix(smoothstep(-0.004, 0.004, q_ - u_road.x - 0.010), smoothstep(-0.060, 0.045, q_ - u_road.x - 0.020 - 0.070 * sq(1.0 - ac)), bed)":"smoothstep(-0.004, 0.004, q_ - u_road.x - 0.010 - 0.110 * sq(1.0 - ac) * bed)")+` * thin * up_ * (1.0 - smoothstep(u_road.y - cap - 0.02, u_road.y - cap, q_)) * u_road.w, head = exp(-max(0.0, u_road.y - q_) / 0.10);
     // (one skin for all of it: along the ledge, up a window, over a sill)
     vec2 n_ = bed > 0.5 ? vec2(q_ * 11.0 - u_time * 0.9, h * 110.0 / z) : vec2(x * 34.0, Y * 22.0 / z - u_time * 0.8); float flow = vn(n_) * 0.65 + vn(n_ * 2.3 + 7.0) * 0.35, white_ = smoothstep(0.35, 0.75, E);
     float side = other > 0.5 ? Y : max(0.0, dt - 0.05 * z);   // (how far from the lit ledge: over it, or under it)
@@ -239,8 +239,8 @@ void main() {
     col = mix(col, liq * mix(0.55 + 0.45 * smoothstep(0.0, 0.25, ac), 0.92, far_), 0.95 * on * max(bed, head_) * C);
     col += ACC * al * ao * on * (1.0 - bed) * 0.75 * exp(-side / (0.16 * z)) * step(part, 6.6) * C;
     // (and it goes in and out of each: over the sill where the window stands on the ledge, down from the ledge where it hangs under it)
-    float pour = own * C * (part < 0.5 || (part > 4.5 && part < 6.5) ? 1.0 : 0.0) * (other > 0.5 ? 1.0 - smoothstep(0.170, 0.185, v) : smoothstep(0.735, 0.76, v) * (1.0 - bed)) * (1.0 - smoothstep(1.02 * W2, 1.02 * W2 + max(px, 0.07 * W2), abs(x + 0.16 * W2 * (vn(vec2(Y * 34.0 / z - u_time * 0.5, 3.0)) - 0.5))));
-    col = mix(col, (ACC * (0.62 + 0.60 * flow) + vec3(1.0, 0.62, 0.32) * 0.34 * (1.0 - smoothstep(0.0, W2, abs(x)))) * (0.55 + 0.75 * al * ao), (other > 0.5 ? 0.92 : 0.62) * pour);
+    float pour = own * C * (part < 0.5 || (part > 4.5 && part < 6.5) ? 1.0 : 0.0) * (other > 0.5 ? 1.0 - smoothstep(0.170, 0.185, v) : smoothstep(0.735, 0.76, v) * (1.0 - bed)) * (1.0 - smoothstep(`+(SOFTSTART_ON?"0.72 * W2, 1.38 * W2":"1.02 * W2, 1.02 * W2 + max(px, 0.07 * W2)")+`, abs(x + 0.16 * W2 * (vn(vec2(Y * 34.0 / z - u_time * 0.5, 3.0)) - 0.5))));
+    col = mix(col, (ACC * (0.62 + 0.60 * flow) + vec3(1.0, 0.62, 0.32) * 0.34 * (1.0 - smoothstep(0.0, W2, abs(x)))) * (0.55 + 0.75 * al * ao), (other > 0.5 ? `+(SOFTSTART_ON?"0.98":"0.92")+` : 0.62) * pour);
     col = mix(col, ACC * (0.55 + 0.75 * smoothstep(0.62, 0.95, v)) + vec3(1.0, 0.6, 0.3) * 0.25 * smoothstep(0.8, 0.98, v), on * (1.0 - other) * calm * (0.35 + 0.65 * smoothstep(0.5, 0.9, v)));
     col = mix(col, ACC * 1.15 + vec3(0.10, 0.06, 0.03), own * calm * step(0.5, part) * step(part, 3.5));
   }

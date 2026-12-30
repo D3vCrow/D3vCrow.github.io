@@ -1,4 +1,4 @@
-import{begin}from"./linkahead.js";import{HALL_FN}from"./tablehall.js";import{MASON_ON,strokes}from"./mason.js";const TOWERLIT=1;const TL_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("towerlit");export const TOWERLIT_ON=TOWERLIT===1?TL_!=="0":TL_==="1";const TOWERSTAIR=1;const TS_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("towerstair");export const TOWERSTAIR_ON=TOWERLIT_ON&&(TOWERSTAIR===1?TS_!=="0":TS_==="1");export const PIER={F:1200,EH:560,CZ:33,PY:82,MZ:1888,MR:92,DH:118,TH:226,BASE:25,Z:1722,HZ:282,HX:120,FZ:1571,FS:50,WL:-72,ZF:2010,BX:130,BZ:1430,BY:-14,col:i=>-523.5+349*i,pier:i=>-523.5+349*i+(i===1?-14:i===2?14:0)};const VS="#version 300 es\nlayout(location=0) in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}";const COMMON=`#version 300 es
+import{begin}from"./linkahead.js";import{HALL_FN}from"./tablehall.js";import{MASON_ON,strokes}from"./mason.js";const TOWERLIT=1;const TL_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("towerlit");export const TOWERLIT_ON=TOWERLIT===1?TL_!=="0":TL_==="1";const TOWERSTAIR=1;const TS_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("towerstair");export const TOWERSTAIR_ON=TOWERLIT_ON&&(TOWERSTAIR===1?TS_!=="0":TS_==="1");const LOSTWALL=1;const LW_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("lostwall");export const LOSTWALL_ON=LOSTWALL===1?LW_!=="0":LW_==="1";const EDGELIGHT=1;const EL_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("edgelight");export const EDGELIGHT_ON=EDGELIGHT===1?EL_!=="0":EL_==="1";const STAIRTURN=1;const ST_=typeof location==="undefined"?null:new URLSearchParams(location.search).get("stairturn");export const STAIRTURN_ON=STAIRTURN===1?ST_!=="0":ST_==="1";export const PIER={F:1200,EH:560,CZ:33,PY:82,MZ:1888,MR:92,DH:118,TH:226,BASE:25,Z:1722,HZ:282,HX:120,FZ:1571,FS:50,WL:-72,ZF:2010,BX:130,BZ:1430,BY:-14,col:i=>-523.5+349*i,pier:i=>-523.5+349*i+(i===1?-14:i===2?14:0)};const VS="#version 300 es\nlayout(location=0) in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}";const COMMON=`#version 300 es
 precision highp float; precision highp int;
 uniform vec2 u_res; uniform vec3 u_cam;    // the middle, the horizon (px, y down), px a unit at the lens
 uniform float u_cx;                        // the eye's x
@@ -173,7 +173,8 @@ vec3 face(vec3 p, vec3 n, vec3 v, float u, out float gl) {
       al *= 1.35; float fr = step(n.z, -0.7);
       if (id == 11.0 && fr > 0.5) { vec2 g = vec2((p.x - m.x + 130.0) / 52.0, (-14.0 - h0) / 29.0), f = min(fract(g), 1.0 - fract(g)) * vec2(52.0, 29.0), b = floor(g); al *= (b.y < 2.0 && b.y >= 0.0 ? mix(0.88, 1.52, bit(lane(u_pat, L), b.x + 5.0 * b.y)) : 1.0) * (1.0 - 0.55 * (1.0 - smoothstep(0.7, 1.9 + u, min(f.x, f.y)))); }
       else if (id == 10.0 && fr > 0.5) { float g = (p.x - m.x + 120.0) / 40.0, b = floor(g); al *= mix(0.85, 1.65, bit(lane(u_rm, L), b * 2.0 + step(0.5, fract(g)))) * (1.0 - 0.6 * (1.0 - smoothstep(0.7, 1.9 + u, min(fract(g), 1.0 - fract(g)) * 40.0))); add = ACC * 0.10 * bit(lane(u_cr, L), b); }
-      else { jb = vec2(76.0, 29.0); jl = vec2(p.x + p.z, h0); jk = 0.45; jw = 2.0 + u; if (id == 19.0) al *= 1.0 - 0.5 * cut(p.y + 16.0, 2.6, u); }
+`+(LOSTWALL_ON?`      else if (id == 20.0) { al *= 0.80; jb = vec2(349.0, 900.0); jl = vec2(p.x + 698.0, h0 + 450.0); jk = 0.66; jw = 2.6 + u; al *= 1.0 - 0.5 * exp(-max(-h0 + 3.0, 0.0) / 7.0); }   // (LOSTWALL: a stone an arch, smooth; the ledge over it throws its shade)
+`:"")+`      else { jb = vec2(76.0, 29.0); jl = vec2(p.x + p.z, h0); jk = 0.45; jw = 2.0 + u; if (id == 19.0) al *= 1.0 - 0.5 * cut(p.y + 16.0, 2.6, u); }
       al *= 0.45 + 0.55 * smoothstep(WL - 4.0, WL + 40.0, p.y); if (id != 20.0) al += 0.05 * (1.0 - smoothstep(0.0, 3.0 + u, -h0));
     }
   } else {                                            // the column: darker at its foot, pale as it rises
@@ -184,8 +185,8 @@ vec3 face(vec3 p, vec3 n, vec3 v, float u, out float gl) {
 `+(TOWERSTAIR_ON?`      { float f = fract(th / 6.2831853 + 0.5), un = f * DH - TK - mod(y, DH); if (un < 0.0) un += DH; if (u_tw > -0.5) al *= 1.0 - 0.74 * exp(-un / 11.0); }   // (the stair's own shade on the drum)
     } else if (id == 14.5) {                          // the stair: pale stone, its tread worn bright at the edge, and the lit floor's light on it from the side
       float r = length(c), at = (of(u_mon, L) - 1.0 + of(u_nl, L) * 1.45) * DH, lit = max(u_tw, 0.0) * (hc.z > 0.5 || of(u_mon, L) < 0.5 ? 0.0 : 1.0 - smoothstep(at - 40.0, at + 6.0, y)); al *= n.y > 0.5 ? 1.10 : n.y < -0.5 ? 0.45 : 0.80;
-      float sf = -dot(c / r, normalize(v.xz)); sf = n.y > 0.5 && c.x > 0.0 ? smoothstep(-0.75, 0.55, sf) : smoothstep(0.06, 0.86, sf);   // (it goes darker as it turns away round the drum, so its end reads as a bend and not as a cut)
-      if (n.y > 0.5) al += 0.10 * smoothstep(SO - 5.0, SO - 2.0, r); add += lit * mix(0.60, 1.0, A) * LIT * exp(-max(r - 90.0, 0.0) / 13.0) * (n.y > 0.5 ? 0.62 : n.y < -0.5 ? 0.30 : 0.20) * mix(0.12, 1.0, sf); al *= mix(n.y > 0.5 ? 0.34 : 0.16, 1.0, sf);
+      float sf = -dot(c / r, normalize(v.xz)); `+(STAIRTURN_ON?"bool rt = c.x > 0.0; float bk = rt ? smoothstep(-0.50, 0.30, sf) : 1.0; sf = rt ? smoothstep(-0.55, 0.75, sf) : smoothstep(0.06, 0.86, sf);":"sf = n.y > 0.5 && c.x > 0.0 ? smoothstep(-0.75, 0.55, sf) : smoothstep(0.06, 0.86, sf);")+`   // (it goes darker as it turns away round the drum, so its end reads as a bend and not as a cut)
+      if (n.y > 0.5) al += 0.10 * smoothstep(SO - 5.0, SO - 2.0, r); add += lit * mix(0.60, 1.0, A) * LIT * exp(-max(r - 90.0, 0.0) / 13.0) * (n.y > 0.5 ? 0.62 : n.y < -0.5 ? 0.30 : 0.20) * mix(0.12, 1.0, sf)`+(STAIRTURN_ON?" * mix(0.30, 1.0, bk)":"")+`; al *= mix(n.y > 0.5 ? 0.34 : `+(STAIRTURN_ON?"rt ? 0.42 : 0.16":"0.16")+`, 1.0, sf)`+(STAIRTURN_ON?" * mix(0.40, 1.0, bk)":"")+`;
 `:"")+`    } else if (id == 15.0) al *= n.y < 0.0 ? 0.5 : 1.05 * (1.0 - 0.35 * cut(length(c) - 74.0, 2.4, u));
     else if (id == 18.0) al *= 0.80 * (1.0 - 0.35 * (1.0 - smoothstep(0.05, 0.12 + u * 0.05, abs(fract(th / 6.2831853 * 24.0) - 0.5))));
     else if (id == 17.0) al = 0.30;
@@ -219,7 +220,11 @@ vec3 face(vec3 p, vec3 n, vec3 v, float u, out float gl) {
   if (n.y < 0.5) al += 0.05 * exp(-max(p.y - WL, 0.0) / 3.0);
   if (id == 19.0) pool *= 0.35;
   vec3 k = WARM * (0.55 + 2.6 * pool) * shade(p + n, l, own) * (max(dot(n, l), 0.0) + sp * pow(max(dot(reflect(v, n), l), 0.0), 40.0)) + 0.15 * vec3(0.93, 0.96, 1.0) * (max(dot(n, vec3(0.3303, 0.7550, -0.5663)), 0.0) * 0.7 + 0.3) + 0.10 * max(dot(n, vec3(0.8453, 0.1409, 0.5166)), 0.0) * WARM + lm;
-  if (id == 21.0) {                                   // the arches, as they stand in the split
+`+(EDGELIGHT_ON?`  if (id > 13.5 && id < 18.5) {                       // (EDGELIGHT: the lit house stands behind the towers; it draws their edges, the side that looks at its light the clearest. A tower to come is darkened as a picture afterwards, table.ts, so there it is given stronger)
+    vec3 s = normalize(vec3(0.0, 330.0, ZF + 160.0) - p); float w = max(dot(n, s) + 0.22, 0.0) / 1.22, r = 1.0 - max(dot(normalize(-v.xz), normalize(n.xz + 1e-5)), 0.0);
+    if (u_tw < 0.0) al *= 0.70; add += BONE * (u_tw < 0.0 ? 6.5 : 1.0) * (id == 17.0 ? 0.0 : id == 16.0 ? 0.045 * w : 0.40 * w * w * smoothstep(0.02, 1.0, r) + 0.06 * r * r * r);   // (the temple's thin columns take it all over: an edge on them was a pixel wide and looked nibbled)
+  }
+`:"")+`  if (id == 21.0) {                                   // the arches, as they stand in the split
     vec3 b = pow(sheet(p).rgb, vec3(1.1628)); b /= 1.0 - 0.42 * max(b.r, max(b.g, b.b)); return b * (0.78 + 1.20 * k) * smoothstep(-2.0, 60.0, p.y + 14.0);
   }
   if (gl > 0.0) gl *= 0.075 + 0.80 * pow(1.0 - max(dot(-v, n), 0.0), 2.6);
@@ -242,7 +247,7 @@ void main() {
 `:"")+`      vec3 p = o + d * ht, n = hn; far_ += ht; float g; vec3 q = face(p, n, d, far_ / (u_cam.z * F)`+(TOWERLIT_ON?" + (b > 0 && st < 0.5 ? 7.0 : 0.0)":"")+`, g);
       c += k * mix(vec3(0.004), q, exp(-max(far_ - 1500.0, 0.0) / 2300.0)) * (b > 0 && st > 0.5 ? exp(-ht / 210.0) : 1.0);
       // (how much of the water's light it takes: what stands low and upright near it)
-      if (b == 0) st = 1.0 - 0.45 * (1.0 - abs(n.y)) * exp(-max(p.y - WL, 0.0) / 95.0);
+      if (b == 0) st = 1.0 - 0.45 * (1.0 - abs(n.y)) * exp(-max(p.y - WL, 0.0) / `+(LOSTWALL_ON?"(hi == 20.0 ? 16.0 : 95.0)":"95.0")+`);
       if (g <= 0.0) break; k *= g; o = p + n * 0.6; d = reflect(d, n);
     }
     // (past every stone: the hall as it stands there, or as the water turns it over)
