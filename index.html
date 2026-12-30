@@ -129,7 +129,7 @@ h1 .r2+.r2::before{content:'';position:absolute;left:0;top:.2em;bottom:.12em;wid
 
 /* smaller projects */
 .tiles{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:44px 28px;margin-top:64px}
-#clientsmall .still,#gamesplay .still{aspect-ratio:2/1}
+#clientsmall .still,#gamesplay .still,#gamessmall .still{aspect-ratio:2/1}
 .tile{display:flex;flex-direction:column;align-items:flex-start}
 .tile .still{width:100%;aspect-ratio:16/10}
 .tile h3{font-size:23px;margin:18px 0 8px}
@@ -294,7 +294,7 @@ body.open .panel{transform:none;visibility:visible;transition:transform .3s ease
       <h2>My games</h2>
       <div id="gamesbig"></div>
       <div class="tiles" id="gamesplay" style="--n:2"></div>
-      <div class="tiles" id="gamessmall"></div>
+      <div class="tiles" id="gamessmall" style="--n:2"></div>
 
       <article class="proj" id="work">
         <button class="film" type="button" id="film" aria-label="Watch how one screen of Three Tables was made. 51 seconds, no sound">
@@ -396,6 +396,15 @@ const BIG = [
     halves: [[0, '2025, by hand, in 17 days', ['The left and right hand fight independently', 'DOTS local avoidance moves the monster swarms', 'A shop, an inventory and three farm-monster bosses']],
       [2, '2026 rework, with Claude Code', ['A 30-tile upgrade tree, three new enemies and an endless mode', 'A web build of 40 MB', 'Not released yet']]],
     acts: [['Play the 2025 version', BARN, 1, 1]], rep: ['darn-my-barn-2025', 'darn-my-barn-2026'] },
+  { id: 'escher', host: 'gamesbig', title: 'Escher in Code', single: 'escher-now.jpg', tall: 'escher-now-tall.jpg', alt: ['White geese and black carp fly out of the gate of a small town under a patterned moon, one goose and one carp are red'],
+    line: 'An interactive site: eleven moving pictures after M. C. Escher. You drag, turn and bend them, or put your own picture in.',
+    meta: 'Solo. TypeScript, WebGL shaders, Vite. Live since August 2026, redrawn in December.',
+    halves: [[2, 'What you can do', ['Walk into a hall where every wall is somebody\u2019s floor, and press a picture to enter it', 'Turn an impossible waterfall and see the trick from the side', 'Print the plates, or fold six of them into a small book']],
+      [2, 'How it is made', ['WebGL shaders without a 3D library', 'A picture is drawn only while you see it, and a slow computer draws fewer points', 'Every picture works with a mouse, a finger and the keyboard']]],
+    facts: [['Role', 'Solo'], ['Stack', 'TypeScript, Vite, WebGL. One plate uses the tactile-js library for its tilings.'],
+      ['What I built', ['Eleven live pictures, each with its own controls', 'An opening you scroll through: a lake, a stair that only goes up, a mirror ball', 'A gallery hall after Relativity, where the pictures hang on every wall', 'A workshop that shows how the hall is drawn, from first triangles to the finished picture']],
+      ['AI', 'I design and direct; Claude Code writes much of the code. ChatGPT drew the walking geese, the hand and the figure.'], ['Where', 'Live, in your browser']],
+    acts: [['Open the site', 'https://escher-in-code.netlify.app', 1, 0]] },
 ];
 const SMALL = [
   { id: 'fraport', host: 'clientsmall', title: 'Fraport VR Experience', img: 'fraport.jpg', alt: 'Two people in VR headsets on moving seats at the airport', line: 'One VR ride for two people at the airport. I moved it from HTC Vive to Meta Quest 3. Senior contract, 2024, by hand.',
@@ -408,8 +417,6 @@ const SMALL = [
     facts: [['Role', 'Solo developer'], ['Stack', 'Unity 6, C#, Animation Rigging, Timeline'], ['What I built', ['Drag-to-pick combo card with a queue', 'Upper body aims where the camera looks', 'An ogre fight in stages: first chained in the arena, then free', 'The film where the old dragon wakes under his hand']], ['AI', 'In 2025 it helped with the code. Since December 2026 I direct, and Claude Code writes much of the code.'], ['Art', 'Characters, creatures and rocks come from Asset Store packs.'], ['Where', 'In development']], acts: [] },
   { id: 'island', host: 'gamessmall', title: 'Island Project', img: 'island.jpg', alt: 'Two figures in lamplight on a dark path', line: 'Open-world survival in HDRP, from Pyles Studio. Dimitris built the island, I built the systems. 2024.',
     facts: [['Role', 'Unity engineer, Pyles Studio'], ['Stack', 'Unity HDRP, Bakery, FMOD, Burst'], ['What I built', ['A fishing line with real rope physics, written from scratch', 'Thirst that runs on events', 'Baked lighting']], ['AI', 'Helped with the code'], ['Where', 'In development']], acts: [] },
-  { id: 'escher', host: 'gamessmall', title: 'Escher in Code', img: 'escher.jpg', alt: "The opening of the site: the title over a round pattern of red and cream triangles that shrink toward the edge", line: "An interactive site: ten ideas from M. C. Escher's art, rebuilt as live pictures you can change. TypeScript and WebGL. 2026.",
-    facts: [['Role', 'Solo'], ['Stack', 'TypeScript, Vite, WebGL, Three.js'], ['What I built', ['Ten live pictures, each with its own controls', 'Patterns that fill a plane, a picture inside itself, an impossible triangle and a circle without an end', 'A guided tour with five stops']], ['AI', 'I design and direct the systems; Claude Code writes much of the code.'], ['Where', 'Live, in your browser']], acts: [['Open the site', 'https://escher-in-code.netlify.app', 1, 0]] },
 ];
 const OWN = {
   studio: { title: 'An AI game studio', img: 'studio-desk.jpg', noPic: 1, line: 'My own setup for making games with AI agents. Each game has one home, Claude Code sessions work inside it, and I direct them from Discord.',
@@ -442,7 +449,7 @@ const body = c => `<div class="head"><h3>${c.title}</h3><div><p>${c.line}</p><p 
   <div class="row">${c.acts.map(act).join('')}${explore(c)}</div>`;
 for (const c of BIG) {
   const el = document.createElement('article'); el.className = 'proj'; el.id = c.id;
-  el.innerHTML = (c.then ? '<div></div>' : `<div class="still"><img src="assets/home/${c.single}" alt="${c.alt[0]}" loading="lazy" style="object-position:${c.pos || '50% 50%'}"></div>`) + body(c);
+  el.innerHTML = (c.then ? '<div></div>' : `<div class="still"><picture>${c.tall ? `<source media="(max-width:760px)" srcset="assets/home/${c.tall}">` : ''}<img src="assets/home/${c.single}" alt="${c.alt[0]}" loading="lazy" style="object-position:${c.pos || '50% 50%'}"></picture></div>`) + body(c);
   if (c.then) compare(el.firstElementChild, c);
   $(c.host).append(el);
 }
@@ -518,8 +525,8 @@ function openPanel(id, t = -1) {
     if (c.rep.length > 1) tabs = `<div class="tabs">${c.rep.map((s, i) => `<button type="button" data-t="${i}" aria-pressed="${i === k}" class="${i === k ? 'on' : ''}">${TAB[s][1]}</button>`).join('')}</div>`;
     facts = [['Role', f.role], ['Context', f.context], ['Stack', f.stack], ['What I built', f.built], ['AI', f.ai], ['Where', f.where]];
   }
-  const pic = c.now ? c.now[0] : c.single || c.img, y = document.body.classList.contains('open') ? $('panel').scrollTop : 0;
-  $('panel').innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button>${c.noPic ? '<div style="height:52px"></div>' : `<div class="still"><img src="assets/home/${pic}" alt=""></div>`}
+  const pic = c.now ? c.now[0] : c.tall || c.single || c.img, y = document.body.classList.contains('open') ? $('panel').scrollTop : 0;
+  $('panel').innerHTML = `<button class="x" type="button" aria-label="Close">&times;</button>${c.noPic ? '<div style="height:52px"></div>' : `<div class="still"><img src="assets/home/${pic}" alt=""${c.tall ? ' style="object-position:50% 45%"' : ''}></div>`}
     <div class="in"><h3>${c.title}</h3><p class="lead">${c.line}</p>${c.acts && c.acts.length ? `<div class="row">${c.acts.map(act).join('')}${c.film ? '<button class="btn" type="button" data-film>See how I made one screen</button>' : ''}</div>` : ''}${tabs}
     <dl style="margin-top:22px">${facts ? facts.map(([k, v]) => row(k, v)).join('') : c.halves.map(([, h, l]) => row(h, l)).join('') + row('AI', c.ai)}</dl>
     ${c.labs ? `<div class="labs">${c.labs.map(([i, n, d]) => `<figure><div class="still"><img src="assets/home/${i}" alt="${n}"></div><figcaption><b>${n}.</b> ${d}</figcaption></figure>`).join('')}</div>` : ''}</div>`;
