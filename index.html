@@ -103,6 +103,24 @@ h1 .r2+.r2::before{content:'';position:absolute;left:0;top:.2em;bottom:.12em;wid
 #clientbig>.proj:first-child,#gamesbig>.proj:first-child{padding-top:30px}
 .proj .cmp,.proj .still{aspect-ratio:2.4/1;width:100%}
 .still{overflow:hidden;background:#0a0a0a}
+.cuts{position:relative;overflow:hidden;width:100%;aspect-ratio:2.1/1;background:#f3f3f3;cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:pan-y;--l:3.97%}
+.cuts img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cuts img+img{clip-path:polygon(calc(var(--c) + var(--l)) 0,130% 0,130% 100%,calc(var(--c) - var(--l)) 100%)}
+.cuts i{position:absolute;top:0;bottom:0;left:var(--c);width:3px;margin-left:-1.5px;background:#fff;transform:skewX(-9.46deg);pointer-events:none}
+.cuts i.g{z-index:1}
+.cuts i span{position:absolute;bottom:22px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#000;display:grid;place-items:center;transform:skewX(9.46deg)}
+.cuts i svg{width:20px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 8px}
+.picks p{color:var(--soft);font-size:16px;margin-right:auto}
+.picks button{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 15px;border:1px solid rgba(255,255,255,.28);border-radius:40px;font-size:15px;font-weight:600}
+.picks button::before{content:'';width:14px;height:14px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1px rgba(255,255,255,.45)}
+.picks button.all::before{display:none}
+@media (max-width:1100px){.picks p{flex:0 0 100%}}
+.picks button:hover{border-color:#fff}
+.picks button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:4px 0 16px}
+.proj .duo .still{aspect-ratio:16/10;margin:0;width:100%}
+.duo figcaption{color:var(--soft);font-size:15px;line-height:1.35;padding-top:8px}
 .leaps{border-top:1px solid var(--rule);padding-top:22px}
 .leaps>h4{font-stretch:100%;font-size:19px;letter-spacing:0;margin-bottom:16px}
 .leaps>div{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -252,8 +270,12 @@ body.open .panel{transform:none;visibility:visible;transition:transform .3s ease
   #wave .film img,#wave .film video{height:125vw}
   #wave .film .go{top:auto;bottom:0;background:#1c1c1c}
   #om .cmp{aspect-ratio:16/10}
-  #caterham .still{aspect-ratio:2.1/1}
-  #caterham .still img{object-position:80% 50%!important}
+  .cuts{aspect-ratio:1.6/1;margin:0 calc(var(--gut) * -1);width:auto;--l:5.21%}
+  .cuts i span{bottom:8px;width:36px;height:36px;margin-left:-18px}
+  .picks{display:grid;grid-template-columns:repeat(3,1fr)}
+  .picks p{grid-column:span 2;font-size:15px;margin:0}
+  .picks button{padding:0 8px;justify-content:center}
+  .duo{gap:10px}
   .head,.halves{grid-template-columns:1fr}
   .head{padding:20px 0 18px}
   .halves{gap:22px}
@@ -390,12 +412,16 @@ const BIG = [
     halves: [[0, '2020 to 2024, by hand', ['Four playable champions, fog of war, inventory and loot', 'PlayFab login, lobby, stats and player progression', 'Additive scenes, object pooling, Cinemachine cameras and FMOD audio']],
       [2, '2026 rebuild', ['Online play over Photon, with a lobby and room codes', 'For the next version: rules in plain C# with NUnit tests', 'I designed and directed it; Claude Code wrote much of the code']]],
     acts: [['Watch the trailer', 'https://youtu.be/qTDso4A0BUs', 1, 1], ['Free demo', 'https://gamejolt.com/games/ThrionTactics/807396', 0, 0]], rep: ['thrion-tactics-2023', 'thrion-2026'] },
-  { id: 'caterham', host: 'clientbig', title: 'Caterham configurator', single: 'caterham.jpg', pos: '86% 50%', alt: ['The live configurator: the steps, the car models with prices, and a green Caterham Seven'],
+  { id: 'caterham', host: 'clientbig', title: 'Caterham configurator', single: 'cat-six.jpg',
     line: 'The live car configurator on caterhamcars.com, for every Caterham.',
     meta: 'Unity developer and product owner at Renderapp, 2021 to 2024. I led the team in busy periods. Unity, 3ds Max, Node.js.',
-    halves: [[0, '2021 to 2024, by hand', ['Car data from 3ds Max, made ready for Unity', 'The Unity render setup: lighting, materials and render settings', 'Unity editor tools that check the car data']],
-      [2, '2026, alone with Claude Code', ['Renderapp closed at the end of 2024, and the work followed me', 'Built the US version: cars, packs, prices and rules, next to the UK and EU ones']]],
-    ai: 'None until 2024. In 2026 I direct, and Claude Code writes much of the code.',
+    cutsAlt: 'One Caterham Seven cut out of six builds: green, silver, yellow, purple, orange and black. The lines of the car run on from cut to cut',
+    cuts: [['cat-green.jpg', 'Green', '#17382b'], ['cat-silver.jpg', 'Silver', '#a3a3a3'], ['cat-yellow.jpg', 'Yellow', '#f0a31c'], ['cat-purple.jpg', 'Purple', '#7a2f96'], ['cat-orange.jpg', 'Orange', '#f2540f'], ['cat-black.jpg', 'Black', '#111']],
+    halves: [[0, '2021 to 2024, by hand', ['Car data from 3ds Max, made ready for Unity', 'The Unity render setup: lighting, materials and render settings', 'Unity editor tools that check the car data'],
+        [['cat-above.jpg', 'A silver Seven from above', 'From above'], ['cat-seats.jpg', 'Two race seats with harnesses in front of the roll cage', 'Seats']]],
+      [2, '2026, alone with Claude Code', ['Renderapp closed at the end of 2024, and the work followed me', 'Built the US version: cars, packs, prices and rules, next to the UK and EU ones'],
+        [['cat-dash-uk.jpg', 'The dashboard of the UK car, steering wheel on the right', 'UK: wheel on the right'], ['cat-dash-us.jpg', 'The dashboard of the US car, steering wheel on the left', 'US: wheel on the left']]]],
+    facts: [['Role', 'Unity developer and product owner, 2021 to 2024. In 2026 I do the work alone.'], ['Stack', 'Unity, 3ds Max, Node.js'], ['Versions', 'UK, EU and US'], ['AI', 'None until 2024. In 2026 I direct, and Claude Code writes much of the code.'], ['Pictures', 'All car pictures on this card come from the configurator.'], ['Where', 'Live on caterhamcars.com']],
     acts: [['Open the configurator', 'https://caterhamcars.com/en/configurator', 1, 0]] },
   { id: 'om', host: 'clientbig', title: 'Obsidian Moon', pos: '50% 24%', then: ['om-before.jpg', null, 'Before'], now: ['om-after.jpg', null, 'After my lighting'], alt: ['The desk before the new lighting', 'The same desk with the new lighting'],
     line: 'A horror detective card game by a client studio, with a demo on Steam.',
@@ -469,13 +495,47 @@ function compare(el, c) {
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { down = false; });
   el.addEventListener('keydown', e => { const s = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (s) { put(x + s); e.preventDefault(); } });
 }
+/* one car out of several builds. Car i shows to the right of cut i. The cuts can be dragged, a button shows one car whole, and the tour runs once when the card comes into view */
+function cuts(el, c) {
+  const n = c.cuts.length, REST = [19.6, 33.3, 47.1, 60.9, 73.2], whole = k => REST.map((_, i) => i < k ? -8 : 108);
+  el.className = 'cuts';
+  el.innerHTML = c.cuts.map(([f], i) => `<img src="assets/home/${f}" alt="${i ? '' : c.cutsAlt}" loading="lazy" draggable="false">`).join('') + REST.map((_, i) => `<i${i === 2 ? ' class="g"' : ''}>${i === 2 ? '<span><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M6 2L1 7l5 5M16 2l5 5-5 5M1 7h20"/></svg></span>' : ''}</i>`).join('');
+  const im = el.querySelectorAll('img'), ln = el.querySelectorAll('i'), bar = document.createElement('div'); bar.className = 'picks';
+  bar.innerHTML = `<p>Drag the cuts, or pick a car.</p><button type="button" class="all" data-k="-1">All six</button>` + c.cuts.map(([, t, k], i) => `<button type="button" data-k="${i}" style="--k:${k}">${t}</button>`).join('');
+  el.after(bar);
+  let pos = [...REST], run = 0, raf = 0, held = -1;
+  const draw = () => pos.forEach((v, i) => { im[i + 1].style.setProperty('--c', v + '%'); ln[i].style.setProperty('--c', v + '%'); });
+  const mark = k => bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k === k));
+  const go = (to, ms) => new Promise(done => {
+    cancelAnimationFrame(raf); if (CALM) { pos = [...to]; draw(); return done(); }
+    const from = [...pos], t0 = performance.now();
+    const step = now => { const u = Math.min(1, (now - t0) / ms), e = u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2; pos = from.map((v, i) => v + (to[i] - v) * e); draw(); u < 1 ? raf = requestAnimationFrame(step) : done(); };
+    raf = requestAnimationFrame(step);
+  });
+  const show = (k, ms = 800) => { mark(k); return go(k < 0 ? REST : whole(k), ms); };
+  const tour = async () => {
+    const my = ++run, rest = ms => new Promise(r => setTimeout(r, ms));
+    await rest(900);
+    for (let k = 0; k < n; k++) { if (run !== my) return; await show(k, 950); await rest(550); }
+    if (run === my) await show(-1, 1100);
+  };
+  bar.onclick = e => { const b = e.target.closest('button'); if (b) { run++; show(+b.dataset.k); } };
+  const at = e => { const r = el.getBoundingClientRect(); return (e.clientX - r.left + ((e.clientY - r.top) - r.height / 2) / 6) / r.width * 100; };
+  const put = v => { v = Math.max(-8, Math.min(108, v)); pos = pos.map((p, i) => i === held ? v : i < held ? Math.min(p, v) : Math.max(p, v)); draw(); };
+  el.addEventListener('pointerdown', e => { run++; cancelAnimationFrame(raf); mark(-2); const x = at(e); held = pos.reduce((b, p, i) => Math.abs(p - x) < Math.abs(pos[b] - x) ? i : b, 0); el.setPointerCapture(e.pointerId); put(x); });
+  el.addEventListener('pointermove', e => held >= 0 && put(at(e)));
+  for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, () => { held = -1; });
+  draw(); mark(-1);
+  if (!CALM) { const eye = new IntersectionObserver(es => { if (es[0].isIntersecting) { eye.disconnect(); if (!run) tour(); } }, { threshold: .75 }); eye.observe(el); }
+}
 const body = c => `<div class="head"><h3>${c.title}</h3><div><p>${c.line}</p><p class="meta">${c.meta}</p></div></div>
-  ${c.leaps ? `<div class="leaps"><h4>${c.leapsTitle}</h4><div>${c.leaps.map(([i, a, h, l]) => `<figure><div class="still"><img src="assets/home/${i}" alt="${a}" loading="lazy"></div><h5>${h}</h5><ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></figure>`).join('')}</div></div>` : `<div class="halves">${c.halves.map(([, h, l]) => `<div><h4>${h}</h4><ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>`}
+  ${c.leaps ? `<div class="leaps"><h4>${c.leapsTitle}</h4><div>${c.leaps.map(([i, a, h, l]) => `<figure><div class="still"><img src="assets/home/${i}" alt="${a}" loading="lazy"></div><h5>${h}</h5><ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></figure>`).join('')}</div></div>` : `<div class="halves">${c.halves.map(([, h, l, pics]) => `<div><h4>${h}</h4>${pics ? `<div class="duo">${pics.map(([f, a, cap]) => `<figure><div class="still"><img src="assets/home/${f}" alt="${a}" loading="lazy"></div><figcaption>${cap}</figcaption></figure>`).join('')}</div>` : ''}<ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>`}
   <div class="row">${c.acts.map(act).join('')}${explore(c)}</div>`;
 for (const c of BIG) {
   const el = document.createElement('article'); el.className = 'proj'; el.id = c.id;
-  el.innerHTML = (c.then ? '<div></div>' : c.film ? `<button class="film" type="button" data-src="${c.film[0]}" data-label="${c.film[3]}" aria-label="${c.film[1]}, no sound"><picture><source media="(max-width:760px)" srcset="assets/home/${c.film[0]}-tall.jpg"><img src="assets/home/${c.film[0]}.jpg" alt="${c.film[2]}" loading="lazy"></picture><span class="go"><i>${'<svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg>'}</i>${c.film[1]}</span></button>` : `<div class="still"><picture>${c.tall ? `<source media="(max-width:760px)" srcset="assets/home/${c.tall}">` : ''}<img src="assets/home/${c.single}" alt="${c.alt[0]}" loading="lazy" style="object-position:${c.pos || '50% 50%'}"></picture></div>`) + body(c);
+  el.innerHTML = (c.then || c.cuts ? '<div></div>' : c.film ? `<button class="film" type="button" data-src="${c.film[0]}" data-label="${c.film[3]}" aria-label="${c.film[1]}, no sound"><picture><source media="(max-width:760px)" srcset="assets/home/${c.film[0]}-tall.jpg"><img src="assets/home/${c.film[0]}.jpg" alt="${c.film[2]}" loading="lazy"></picture><span class="go"><i>${'<svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg>'}</i>${c.film[1]}</span></button>` : `<div class="still"><picture>${c.tall ? `<source media="(max-width:760px)" srcset="assets/home/${c.tall}">` : ''}<img src="assets/home/${c.single}" alt="${c.alt[0]}" loading="lazy" style="object-position:${c.pos || '50% 50%'}"></picture></div>`) + body(c);
   if (c.then) compare(el.firstElementChild, c);
+  if (c.cuts) cuts(el.firstElementChild, c);
   $(c.host).append(el);
 }
 for (const c of SMALL) {
