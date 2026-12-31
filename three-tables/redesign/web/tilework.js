@@ -1,4 +1,4 @@
-import{begin}from"./linkahead.js";import{HALL_COMMON,HALL_FN}from"./tablehall.js";const TILEWORK=1;const asked=typeof location==="undefined"?null:new URLSearchParams(location.search);export const TILEWORK_ON=TILEWORK===1?!asked||asked.get("tilework")!=="0":!!asked&&asked.get("tilework")==="1";const TILELIT=1;export const TILELIT_ON=TILEWORK_ON&&(TILELIT===1?!asked||asked.get("tilelit")!=="0":!!asked&&asked.get("tilelit")==="1");export const panelsFor=zFar=>zFar<3?{x:19.2,w:310.5,d0:846,d1:984,r0:1034,r1:1156}:{x:19.2,w:310.5,d0:930,d1:1110,r0:1200,r1:1356};export const LANE=348.88,HALF=697.76;export const cellOf=(zone,kind,index,far=0)=>zone*22+(kind==="pattern"?index:10+index*2+far);export const CELL={wantW:0,wantB:1,white:2,black:3,room:4,bare:5,hollow:6};const PANEL_FN=HALL_FN.slice(0,HALL_FN.indexOf("float blocks("))+`
+import{begin}from"./linkahead.js";import{HALL_COMMON,HALL_FN}from"./tablehall.js";const TILEWORK=1;const asked=typeof location==="undefined"?null:new URLSearchParams(location.search);export const TILEWORK_ON=TILEWORK===1?!asked||asked.get("tilework")!=="0":!!asked&&asked.get("tilework")==="1";const TILELIT=1;export const TILELIT_ON=TILEWORK_ON&&(TILELIT===1?!asked||asked.get("tilelit")!=="0":!!asked&&asked.get("tilelit")==="1");const COINCHAIN=1;export const COINCHAIN_ON=TILEWORK_ON&&(COINCHAIN===1?!asked||asked.get("coinchain")!=="0":!!asked&&asked.get("coinchain")==="1");export const panelsFor=zFar=>zFar<3?{x:19.2,w:310.5,d0:846,d1:984,r0:1034,r1:1156}:{x:19.2,w:310.5,d0:930,d1:1110,r0:1200,r1:1356};export const LANE=348.88,HALF=697.76;export const cellOf=(zone,kind,index,far=0)=>zone*22+(kind==="pattern"?index:10+index*2+far);export const CELL={wantW:0,wantB:1,white:2,black:3,room:4,bare:5,hollow:6};const PANEL_FN=HALL_FN.slice(0,HALL_FN.indexOf("float blocks("))+`
 uniform vec4 u_c[88];                      // a cell: what it is, which way its cut runs, how far it stands over its seat, its water (0..1, over 1 a wave going through)
 uniform vec4 u_pan, u_pan2;                // the panels: x, width, door near, door far; room near, room far, how far the highest tile stands out
 const float LW = 0.058;
@@ -10,7 +10,7 @@ bool cell(vec2 p) {
   float n = rm ? 6.0 : 5.0; gs = vec2(u_pan.y / n, (b - a) * 0.5); vec2 c = vec2(x, p.y - a) / gs, i = min(floor(c), vec2(n - 1.0, 1.0)); gu = c - i;
   gi = gl * 22.0 + (rm ? 10.0 + i.x * 2.0 + i.y : i.y * 5.0 + i.x); vec2 e = min(gu, 1.0 - gu) * gs; ge = min(e.x, e.y); return true;
 }
-float cutAt(vec4 c) { return mot(vec2(gu.x, 1.0 - gu.y), c.y, gl); }
+float cutAt(vec4 c) { ${COINCHAIN_ON?"vec2 q = clamp((gu - 0.5) * (gl > 1.5 && gl < 2.5 ? 1.30 : 1.20) + 0.5, 0.0, 1.0); return mot(vec2(q.x, 1.0 - q.y), c.y, gl);":"return mot(vec2(gu.x, 1.0 - gu.y), c.y, gl);"} }
 float dotAt() { return length((gu - 0.5) * gs * vec2(1.0, 0.72)); }
 `;const VS="#version 300 es\nlayout(location=0) in vec2 q;void main(){gl_Position=vec4(q,0.,1.);}";const RELIEF_FS=HALL_COMMON+PANEL_FN+`
 uniform int u_n; uniform vec2 u_off;
@@ -18,7 +18,14 @@ layout(location=0) out vec4 o_a; layout(location=1) out vec4 o_b;
 float stone(vec2 q) { return 0.19 * (0.86 + 0.20 * vn(q * 0.011) + 0.16 * vn(q * 0.05 + 9.0) + 0.10 * vn(q * vec2(0.35, 0.22))); }
 float marble(vec2 q) { float a = abs(vn(q * 0.045 + vec2(vn(q * 0.02) * 3.0)) - 0.5) * 2.0, b = abs(vn(q * 0.11 + 20.0) - 0.5) * 2.0; return 1.0 - 0.26 * pow(1.0 - a, 7.0) - 0.10 * pow(1.0 - b, 6.0); }
 float H(vec2 p) {
-  if (!cell(p)) { float q = -gp; return q < 9.0 ? -3.4 * smoothstep(2.0, 3.6, q) * (1.0 - smoothstep(6.0, 7.6, q)) : 0.0; }
+${COINCHAIN_ON?`  if (!cell(p)) { float q = -gp; return q < 6.6 ? 9.0 - 2.2 * smoothstep(5.2, 6.6, q) + 1.1 * (1.0 - smoothstep(0.7, 1.7, abs(q - 3.4))) : 0.0; }
+  vec4 c = u_c[int(gi)]; float rib = mix(8.4, 2.6, smoothstep(2.0, 2.8, ge));
+  if (c.x > 1.5 && c.x < 3.5) return ge < 3.8 ? rib : (ge < 4.4 ? mix(2.6, 11.6, smoothstep(3.8, 4.4, ge)) : 11.6 + 2.0 * smoothstep(4.4, 6.0, ge)) - 2.6 * (1.0 - smoothstep(LW * 0.45, LW * 1.05, cutAt(c))) * smoothstep(5.6, 7.0, ge) + c.z;
+  if (c.x > 4.5) return rib;
+  { float r = dotAt(); return c.x > 0.5 && c.x < 1.5 ? rib - 1.8 * (1.0 - smoothstep(8.0, 9.2, r)) : rib + 1.6 * (1.0 - smoothstep(8.0, 9.4, r)); }
+}
+float H0(vec2 p) {
+`:""}  if (!cell(p)) { float q = -gp; return q < 9.0 ? -3.4 * smoothstep(2.0, 3.6, q) * (1.0 - smoothstep(6.0, 7.6, q)) : 0.0; }
   vec4 c = u_c[int(gi)];
   if (c.x > 4.5) return c.x < 5.5 ? -0.4 : mix(0.4, -9.0, smoothstep(1.6, 3.2, ge));
   if (c.x > 1.5 && c.x < 3.5) return 3.4 * smoothstep(0.4, 2.8, ge) - 1.6 * (1.0 - smoothstep(0.0, 0.9, ge)) - (c.x < 2.5 ? 5.6 : 4.4) * (1.0 - smoothstep(LW * 0.45, LW * 1.05, cutAt(c))) + c.z;
@@ -31,7 +38,7 @@ void main() {
     vec2 f = floor(gl_FragCoord.xy) + u_off + (u_n < 2 ? vec2(0.5) : vec2(fract(0.5 + float(j) * 0.7549), fract(0.5 + float(j) * 0.5698)));
     vec3 o = vec3(u_cx, u_cam.w, 0.0), d = ray(vec2(f.x, u_res.y - f.y)); if (d.y > -1e-3) continue;
     vec3 v = normalize(d), g = o + v * (o.y / -v.y); if (!cell(g.xz) && gp < -26.0) continue;
-    float hi = 4.4 + u_pan2.z, t0 = (o.y - hi) / -v.y, t1 = (o.y + 19.0) / -v.y, dt = (t1 - t0) / 30.0, t = t0; for (int i = 0; i < 30; i++) { vec3 p = o + v * t; if (p.y < H(p.xz)) break; t += dt; }
+    float hi = ${COINCHAIN_ON?"14.4":"4.4"} + u_pan2.z, t0 = (o.y - hi) / -v.y, t1 = (o.y + ${COINCHAIN_ON?"1.0":"19.0"}) / -v.y, dt = (t1 - t0) / 30.0, t = t0; for (int i = 0; i < 30; i++) { vec3 p = o + v * t; if (p.y < H(p.xz)) break; t += dt; }
     float a = t - dt, b = t; for (int i = 0; i < 5; i++) { float m = (a + b) * 0.5; vec3 p = o + v * m; if (p.y < H(p.xz)) b = m; else a = m; }
     vec3 p = o + v * b; vec2 e = vec2(0.55, 0.0); vec3 n = normalize(vec3(H(p.xz - e.xy) - H(p.xz + e.xy), 1.1, H(p.xz - e.yx) - H(p.xz + e.yx)));
     // the lamp stands over the lane it lights: the shade in a cut falls the same way whatever lane the hand works
@@ -40,15 +47,21 @@ void main() {
     bool in_ = cell(p.xz); float al = stone(p.xz), pol = 0.10, cut = 0.0, by = 0.0, k = 1.0;
     if (in_) {
       vec4 c = u_c[int(gi)]; float m = cutAt(c), edge = smoothstep(0.6, 2.4, ge); cut = 1.0 - smoothstep(LW * 0.5, LW, m);
-      if (c.x > 4.5) { al = c.x < 5.5 ? al * (0.94 - 0.4 * (1.0 - smoothstep(0.3, 1.2, ge))) : mix(0.115, 0.44, 1.0 - smoothstep(1.8, 3.0, ge)); cut = 0.0; }
+${COINCHAIN_ON?`      if (ge < 3.8 || c.x < 1.5 || c.x > 3.5) {   // the tray: its ribs, its seats, and what an empty one asks for
+        float r = dotAt(), w = c.x > 4.5 && c.x < 6.5 ? 0.0 : 1.0; al = 0.13 * (0.86 + 0.20 * vn(p.xz * 0.09) + 0.16 * vn(p.xz * 0.5)) * (ge < 2.4 ? 1.25 : 0.72); pol = 0.42; cut = 0.0;
+        if (ge > 3.8 || c.x < 1.5) al = c.x > 0.5 && c.x < 1.5 ? mix(mix(al, 0.55, 1.0 - smoothstep(10.6, 11.6, r)), 0.012, 1.0 - smoothstep(8.6, 9.6, r)) : mix(al, 0.80, w * (1.0 - smoothstep(8.0, 9.2, r)));
+      }
+      else if (c.x < 2.5) { float ed = 1.0 - smoothstep(6.6, 7.6, ge); al = 0.43 * marble(p.xz + gi * 17.0) * mix(1.0 - 0.90 * cut, 1.1, ed); pol = 0.22; by = exp(-m * gs.x / 6.0); cut = (1.0 - smoothstep(LW * 0.34, LW * 0.74, m)) * (1.0 - ed); }
+      else { float ed = 1.0 - smoothstep(6.6, 7.6, ge); al = mix(mix(0.018, 0.15, cut), 0.22, ed); pol = 0.7 - 0.5 * max(cut, ed); cut = 0.0; }
+      if (false) `:"      "}if (c.x > 4.5) { al = c.x < 5.5 ? al * (0.94 - 0.4 * (1.0 - smoothstep(0.3, 1.2, ge))) : mix(0.115, 0.44, 1.0 - smoothstep(1.8, 3.0, ge)); cut = 0.0; }
       else if (c.x > 1.5 && c.x < 2.5) { al = 0.43 * marble(p.xz + gi * 17.0) * (1.0 - 0.86 * cut) * (0.45 + 0.55 * edge); pol = 0.28; by = exp(-m * gs.x / 6.0); cut = 1.0 - smoothstep(LW * 0.34, LW * 0.74, m); }
       else if (c.x > 2.5 && c.x < 3.5) { al = mix(0.020, 0.34, cut) * (0.6 + 0.4 * edge); pol = 1.0 - 0.8 * cut; cut = 0.0; }
       else {
         float r = dotAt(); al = mix(0.165 * (0.8 + 0.5 * vn(p.xz * 0.3)), 0.52, 1.0 - smoothstep(1.8, 3.0, ge)); cut = 0.0;
         al = c.x > 0.5 && c.x < 1.5 ? mix(mix(al, 0.60, 1.0 - smoothstep(11.8, 13.0, r)), 0.010, 1.0 - smoothstep(9.0, 10.0, r)) : mix(al, 0.86, 1.0 - smoothstep(9.0, 10.2, r));
       }
-      if (c.x < 1.5 || c.x > 3.5) al *= clamp(1.0 + (p.y + 1.0) * 0.045, 0.10, 1.0);
-    } else { float q = -gp; k = 1.0 - smoothstep(8.4, 9.6, q); cut = -smoothstep(2.4, 3.6, q) * (1.0 - smoothstep(6.0, 7.2, q)); }
+      if (${COINCHAIN_ON?"false":"c.x < 1.5 || c.x > 3.5"}) al *= clamp(1.0 + (p.y + 1.0) * 0.045, 0.10, 1.0);
+    } else { float q = -gp; ${COINCHAIN_ON?"k = 1.0 - smoothstep(6.2, 7.4, q); al = mix(0.15 * (0.86 + 0.20 * vn(p.xz * 0.09) + 0.16 * vn(p.xz * 0.5)), 0.95, 1.0 - smoothstep(1.2, 1.9, abs(q - 3.4))); pol = 0.42;":"k = 1.0 - smoothstep(8.4, 9.6, q); cut = -smoothstep(2.4, 3.6, q) * (1.0 - smoothstep(6.0, 7.2, q));"} }
     Nn += n.xz * k; A += vec4(0.0, 0.0, al * k, k); B += vec4(max(cut, 0.0) * k, sh * k, pol * k, (cut < 0.0 ? -cut * 0.5 : by > 0.0 ? 0.5 + 0.5 * by : 0.0) * k);
   }
   float w = max(A.w, 1e-3); o_a = vec4(Nn / w * 0.5 + 0.5, sqrt(clamp(A.z / w, 0.0, 1.0)), A.w / float(u_n)); o_b = vec4(B.xyz / w, B.w / w);
@@ -104,18 +117,20 @@ void main() {
   vec2 c = vec2(u_cam.x + (iP.x - u_cx) * u_cam.z * 600.0 / iP.z, u_cam.y + dy * u_cam.z * 600.0 / iP.z), r = vec2(R * k) * (1.0 + 0.6 * R / z) + abs(vec2(iP.x - u_cx, dy)) * (k - u_cam.z * 600.0 / iP.z) + 2.0;
   vec2 g = c + q * r; gl_Position = vec4(g.x / u_res.x * 2.0 - 1.0, 1.0 - g.y / u_res.y * 2.0, 0.0, 1.0);
 }`;const T_FS=HALL_COMMON+HALL_FN.slice(0,HALL_FN.indexOf("float blocks("))+LIGHT_FN+`
-flat in vec4 P, Q, A, B; flat in float R; out vec4 o_; const float LW = 0.058;
+flat in vec4 P, Q, A, B; flat in float R; out vec4 o_; const float LW = 0.058; float g_z = 0.0; uniform float u_deep;
+float chainDepth(float z) { return 0.5 * (1.096774 - 251.6129 / z) + 0.5; }
 vec3 un(vec3 v) { return v + 2.0 * cross(-Q.xyz, cross(-Q.xyz, v) + Q.w * v); }   // the hall's directions in its own
 vec3 to(vec3 v) { return v + 2.0 * cross(Q.xyz, cross(Q.xyz, v) + Q.w * v); }
 float body(vec3 q) {
   float th = mix(4.4, 6.5 * B.w, A.w), d = length(q.xz) - P.w; vec2 b = abs(q.xz) - vec2(29.8, 43.2) * B.w + 3.0; float e = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - 3.0;
   vec2 w = vec2(mix(d, e, A.w), abs(q.y) - th) + 1.5; return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - 1.5;
 }
+#define Q_bare step(3.5, A.x)
 /** what is cut into a face: the coin its pillar's lines all over inside a raised rim, the tile one place of its panel. x = the lines, y = how deep */
 vec2 cut(vec2 p) {
   vec2 c = p / P.w, g = c / 0.62 + 0.5, i = floor(g); float r = length(c), m = mot(fract(g), mod(i.x * 3.0 + i.y * 5.0, 4.0) < 2.0 ? 1.0 : 0.0, A.x) * 0.62;
-  float ln = (1.0 - smoothstep(0.026, 0.058, m)) * (1.0 - smoothstep(0.73, 0.76, r)), ring = 1.0 - smoothstep(0.010, 0.040, abs(r - 0.80));
-  float t = 1.0 - smoothstep(LW * 0.45, LW * 1.05, mot(vec2(p.x / (62.0 * B.w) + 0.5, 0.5 - p.y / (90.0 * B.w)), A.y, A.x)), k = smoothstep(0.4, 0.8, A.w);
+  float ln = (1.0 - smoothstep(0.026, 0.058, m)) * (1.0 - smoothstep(0.73, 0.76, r)), ring = 1.0 - smoothstep(0.010, 0.040, abs(r - 0.80)); if (Q_bare > 0.5) { ln = 0.0; ring = max(ring * 0.8, 0.6 * (1.0 - smoothstep(0.008, 0.030, abs(r - 0.70)))); }
+  ${COINCHAIN_ON?"vec2 tq = p / (vec2(62.0, 90.0) * B.w), te = 0.5 - abs(tq); tq *= A.x > 1.5 && A.x < 2.5 ? 1.30 : 1.20; float t = (1.0 - smoothstep(LW * 0.45, LW * 1.05, mot(clamp(vec2(tq.x + 0.5, 0.5 - tq.y), 0.0, 1.0), A.y, A.x))) * smoothstep(0.075, 0.095, te.x) * smoothstep(0.055, 0.07, te.y)":"float t = 1.0 - smoothstep(LW * 0.45, LW * 1.05, mot(vec2(p.x / (62.0 * B.w) + 0.5, 0.5 - p.y / (90.0 * B.w)), A.y, A.x))"}, k = smoothstep(0.4, 0.8, A.w);
   return vec2(mix(max(ln, ring * 0.9), t, k), mix(ln * 1.5 + ring * 1.2 + 0.9 * (1.0 - smoothstep(0.80, 0.84, r)), t * 3.4 * B.w, k));
 }
 float marble(vec2 q) { float a = abs(vn(q * 0.045 + vec2(vn(q * 0.02) * 3.0)) - 0.5) * 2.0; return 1.0 - 0.24 * pow(1.0 - a, 7.0); }
@@ -126,11 +141,13 @@ vec4 look(vec2 f) {
   float up = smoothstep(0.80, 0.97, abs(n.y)), W = 0.7; vec2 c = cut(q.xz), dx = vec2(cut(q.xz + vec2(W, 0.0)).y - cut(q.xz - vec2(W, 0.0)).y, cut(q.xz + vec2(0.0, W)).y - cut(q.xz - vec2(0.0, W)).y) / (2.0 * W);
   n = normalize(n + vec3(dx.x, 0.0, dx.y) * up); float ln = c.x * up; bool blk = A.w > 0.5 ? A.z > 0.5 : q.y < 0.0;
   float mil = up < 0.5 && A.w < 0.5 ? 0.66 + 0.34 * smoothstep(0.35, 0.65, abs(fract(atan(q.z, q.x) * 11.459) * 2.0 - 1.0)) : 1.0, al = (blk ? mix(0.040, 0.42, ln) : 0.60 * marble(q.xz * 1.4 + 20.0) * (1.0 - 0.72 * ln)) * mil; if (A.w < 0.5) al = mix(0.62 * mil, al, smoothstep(0.35, 0.75, up));
-  vec3 p = o + v * t, N = to(n), rr = reflect(v, N), L = light(p, N, v, al, blk ? 0.55 : 0.22, 1.0) * B.x; float co = max(dot(-v, N), 0.0);
+  g_z = max(g_z, (o + v * t).z); vec3 p = o + v * t, N = to(n), rr = reflect(v, N), L = light(p, N, v, al, blk ? 0.55 : 0.22, 1.0) * B.x; float co = max(dot(-v, N), 0.0);
+  // (among the machine's solids it stands in the machine's own light, whatever pillar the lamp is on)
+  if (u_deep > 0.5) L += vec3(1.0, 0.965, 0.90) * B.x * (al * (0.78 * max(dot(N, vec3(-0.1411, 0.7937, -0.5926)), 0.0) + 0.42 * max(dot(N, normalize(vec3(p.x * 0.5, 330.0, 1500.0) - p)), 0.0) + 0.05) + 0.10 * pow(max(dot(rr, vec3(-0.1411, 0.7937, -0.5926)), 0.0), 30.0));
   L += (wall(p, rr, 30.0) + vec3(0.05) * max(rr.y, 0.0)) * ((blk ? 0.10 : 0.05) + 0.7 * pow(1.0 - co, 3.0)) * (1.0 - 0.7 * ln) + ACC * B.y * 0.055;
   return vec4(tone(L), 1.0);
 }
 void main() {
   vec4 a = vec4(0.0); for (int j = 0; j < 4; j++) a += look(floor(gl_FragCoord.xy) + vec2(fract(0.5 + float(j) * 0.7549), fract(0.5 + float(j) * 0.5698)));
-  if (a.w < 0.5) discard; o_ = vec4(a.rgb / a.w, a.w * 0.25 * (1.0 - B.z));
-}`;export class TileThings{static sources=[{vs:T_VS,fs:T_FS}];ok=false;g;pr=null;u={};vao=null;bufs=[];constructor(g){this.g=g;try{this.pr=begin(g,TileThings.sources).take(0,this.u);this.vao=g.createVertexArray();g.bindVertexArray(this.vao);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);for(const k of[1,2,3,4]){const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(k);g.vertexAttribPointer(k,4,g.FLOAT,false,0,0);g.vertexAttribDivisor(k,1);this.bufs.push(b)}g.bindVertexArray(null);this.ok=true}catch(e){console.warn("the coin is drawn as it was:",e)}}draw(list,v){const g=this.g,n=list.length;if(!this.ok||!n)return;const U=v.S/HALF,u=this.u,L=[...list].sort((a,b)=>b.p[2]-a.p[2]||a.p[1]-b.p[1]),put=(k,f)=>{g.bindBuffer(g.ARRAY_BUFFER,this.bufs[k]);g.bufferData(g.ARRAY_BUFFER,new Float32Array(L.flatMap(f)),g.DYNAMIC_DRAW)};g.useProgram(this.pr);g.bindVertexArray(this.vao);put(0,t=>[...t.p,t.s]);put(1,t=>t.q);put(2,t=>[t.fam,t.o,t.black,t.sq]);put(3,t=>[t.l,t.held,t.sink,t.k]);g.uniform2f(u.u_res,v.W,v.H);g.uniform4f(u.u_cam,v.W/2,v.yH,U,(v.bottom-v.yH)/U);g.uniform1f(u.u_cx,v.camWx*HALF);g.uniform1f(u.u_zf,600*v.zWall);lights(g,u,0,v);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,n);g.bindVertexArray(null)}}const mulQ=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];export const turnX=a=>[Math.sin(a/2),0,0,Math.cos(a/2)],turnY=a=>[0,Math.sin(a/2),0,Math.cos(a/2)];export const COIN={s:38,spin:.62,lean:.95,face:-.86};const smooth=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t)};export function coinFlight(u,from,to,eye,high,near,turns,black){const k=eye/760,a=.66+.34*high,y=5+COIN.s*Math.sin(COIN.lean)*.97,A=near?[from[0]+70,760*k*a,170]:[from[0]+(to[0]-from[0])*.2,430*k*a,520],B=near?[from[0]+(to[0]-from[0])*.1,940*k*a,250]:[from[0]+(to[0]-from[0])*.75,520*k*a,660];const w=1-u,z=[w*w*w,3*w*w*u,3*w*u*u,u*u*u],C=[to[0],y,to[2]],p=[0,1,2].map(i=>z[0]*from[i]+z[1]*A[i]+z[2]*B[i]+z[3]*C[i]);const end=-Math.PI*2*turns-COIN.lean-(black?Math.PI:0);return{p,q:mulQ(turnY(.5*Math.sin(u*Math.PI)),turnX(COIN.face+(end-COIN.face)*(1-Math.pow(w,1.35)))),l:1.1+2.4*Math.sin(Math.PI*u)*(near?1:.5)}}export function coinSpin(u,black){const th=COIN.lean*Math.pow(1-u,.62)*(1-smooth((u-.9)/.1)),ph=11*u+15*u*u;return{y:5+COIN.s*Math.sin(th)*.97,q:mulQ(mulQ(turnY(ph),mulQ(turnX(-th),turnY(-ph))),turnX(black?Math.PI:0))}}
+  if (a.w < 0.5) discard; o_ = vec4(a.rgb / a.w, a.w * 0.25 * (1.0 - B.z)); gl_FragDepth = u_deep > 0.5 ? chainDepth(g_z) : 0.0;
+}`;export class TileThings{static sources=[{vs:T_VS,fs:T_FS}];ok=false;g;pr=null;u={};vao=null;bufs=[];constructor(g,begun){this.g=g;try{this.pr=(begun||begin(g,TileThings.sources)).take(0,this.u);this.vao=g.createVertexArray();g.bindVertexArray(this.vao);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);for(const k of[1,2,3,4]){const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(k);g.vertexAttribPointer(k,4,g.FLOAT,false,0,0);g.vertexAttribDivisor(k,1);this.bufs.push(b)}g.bindVertexArray(null);this.ok=true}catch(e){console.warn("the coin is drawn as it was:",e)}}draw(list,v,deep=false){const g=this.g,n=list.length;if(!this.ok||!n)return;const U=v.S/HALF,u=this.u,L=[...list].sort((a,b)=>b.p[2]-a.p[2]||a.p[1]-b.p[1]),put=(k,f)=>{g.bindBuffer(g.ARRAY_BUFFER,this.bufs[k]);g.bufferData(g.ARRAY_BUFFER,new Float32Array(L.flatMap(f)),g.DYNAMIC_DRAW)};g.useProgram(this.pr);g.bindVertexArray(this.vao);put(0,t=>[...t.p,t.s]);put(1,t=>t.q);put(2,t=>[t.bare&&t.sq<.5?4:t.fam,t.o,t.black,t.sq]);put(3,t=>[t.l,t.held,t.sink,t.k]);g.uniform2f(u.u_res,v.W,v.H);g.uniform4f(u.u_cam,v.W/2,v.yH,U,(v.bottom-v.yH)/U);g.uniform1f(u.u_cx,v.camWx*HALF);g.uniform1f(u.u_zf,600*v.zWall);lights(g,u,0,v);g.uniform1f(u.u_deep,deep?1:0);if(deep){g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL)}g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,n);if(deep)g.disable(g.DEPTH_TEST);g.bindVertexArray(null)}}const mulQ=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];export const turnX=a=>[Math.sin(a/2),0,0,Math.cos(a/2)],turnY=a=>[0,Math.sin(a/2),0,Math.cos(a/2)];export const COIN={s:38,spin:.62,lean:.95,face:-.86};const smooth=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t)};export function coinFlight(u,from,to,eye,high,near,turns,black){const k=eye/760,a=.66+.34*high,y=5+COIN.s*Math.sin(COIN.lean)*.97,A=near?[from[0]+70,760*k*a,170]:[from[0]+(to[0]-from[0])*.2,430*k*a,520],B=near?[from[0]+(to[0]-from[0])*.1,940*k*a,250]:[from[0]+(to[0]-from[0])*.75,520*k*a,660];const w=1-u,z=[w*w*w,3*w*w*u,3*w*u*u,u*u*u],C=[to[0],y,to[2]],p=[0,1,2].map(i=>z[0]*from[i]+z[1]*A[i]+z[2]*B[i]+z[3]*C[i]);const end=-Math.PI*2*turns-COIN.lean-(black?Math.PI:0);return{p,q:mulQ(turnY(.5*Math.sin(u*Math.PI)),turnX(COIN.face+(end-COIN.face)*(1-Math.pow(w,1.35)))),l:1.1+2.4*Math.sin(Math.PI*u)*(near?1:.5)}}export function coinSpin(u,black){const th=COIN.lean*Math.pow(1-u,.62)*(1-smooth((u-.9)/.1)),ph=11*u+15*u*u;return{y:5+COIN.s*Math.sin(th)*.97,q:mulQ(mulQ(turnY(ph),mulQ(turnX(-th),turnY(-ph))),turnX(black?Math.PI:0))}}
