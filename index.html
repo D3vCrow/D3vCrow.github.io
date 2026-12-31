@@ -103,6 +103,12 @@ h1 .r2+.r2::before{content:'';position:absolute;left:0;top:.2em;bottom:.12em;wid
 #clientbig>.proj:first-child,#gamesbig>.proj:first-child{padding-top:30px}
 .proj .cmp,.proj .still{aspect-ratio:2.4/1;width:100%}
 .still{overflow:hidden;background:#0a0a0a}
+.leaps{border-top:1px solid var(--rule);padding-top:22px}
+.leaps>h4{font-stretch:100%;font-size:19px;letter-spacing:0;margin-bottom:16px}
+.leaps>div{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.proj .leaps .still{aspect-ratio:1/1;margin:0;width:100%}
+.leaps h5{font-size:17px;font-weight:700;line-height:1.3;margin:16px 0 10px}
+.leaps ul{list-style:none;display:grid;gap:7px;color:var(--soft);font-size:16px;line-height:1.45;padding-right:12px;text-wrap:pretty}
 .still img{width:100%;height:100%;object-fit:cover}
 .head{display:grid;grid-template-columns:1fr 1fr;gap:10px 48px;align-items:end;padding:22px 0 20px}
 .head h3{font-size:clamp(32px,3.9vw,54px)}
@@ -121,6 +127,9 @@ h1 .r2+.r2::before{content:'';position:absolute;left:0;top:.2em;bottom:.12em;wid
 .film .go svg{width:20px;height:22px;fill:#000;margin-left:4px}
 .film:hover .go i{background:#d6d6d6}
 .film:focus-visible{outline-offset:-4px}
+#wave .film .go{left:50%;right:auto;top:16px;bottom:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);flex-direction:row;gap:12px;padding:6px 20px 6px 6px;border-radius:40px;background:#000;color:#fff;font-size:16px;line-height:1.2;text-align:left}
+#wave .film .go i{width:44px;height:44px}
+#wave .film .go svg{width:14px;height:16px;margin-left:3px}
 #work{scroll-margin-top:0}
 
 .sec{padding-top:112px}
@@ -153,7 +162,7 @@ figcaption b{color:#fff;font-weight:700}
 .arcs path{fill:none;stroke:rgba(255,255,255,.26);stroke-width:1.2}
 .arcs circle{fill:rgba(255,255,255,.45)}
 .arcs .hot path{stroke:#fff;stroke-width:1.8}.arcs .hot circle{fill:#fff}
-.vials{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));position:relative}
+.vials{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));position:relative}
 .vials::before{content:"";position:absolute;left:0;right:0;top:80px;height:2px;background:#fff}
 .vial{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 3px}
 .vial .glass{transition:transform .2s}
@@ -239,12 +248,16 @@ body.open .panel{transform:none;visibility:visible;transition:transform .3s ease
   .proj .cmp,.proj .still{aspect-ratio:4/3;margin:0 calc(var(--gut) * -1);width:auto}
   .film{aspect-ratio:4/5;margin:0 calc(var(--gut) * -1);width:calc(100% + var(--gut) * 2)}
   .film .go{bottom:12%;flex-direction:column;gap:14px;padding:0 16%;text-align:center;line-height:1.35}
+  #wave .film{aspect-ratio:auto;height:calc(125vw + 60px)}
+  #wave .film img,#wave .film video{height:125vw}
+  #wave .film .go{top:auto;bottom:0;background:#1c1c1c}
   #om .cmp{aspect-ratio:16/10}
   #caterham .still{aspect-ratio:2.1/1}
   #caterham .still img{object-position:80% 50%!important}
   .head,.halves{grid-template-columns:1fr}
   .head{padding:20px 0 18px}
   .halves{gap:22px}
+  .leaps>div{grid-template-columns:1fr;gap:30px}
   .cmp .tag{font-size:14px;padding:9px 10px;gap:6px;white-space:normal;max-width:44vw}
   .sec{padding-top:88px}
   .tiles{grid-template-columns:1fr;gap:40px;margin-top:52px}
@@ -297,7 +310,7 @@ body.open .panel{transform:none;visibility:visible;transition:transform .3s ease
       <div class="tiles" id="gamessmall" style="--n:2"></div>
 
       <article class="proj" id="work">
-        <button class="film" type="button" id="film" aria-label="Watch how one screen of Three Tables was made. 51 seconds, no sound">
+        <button class="film" type="button" id="film" data-src="machine" data-label="How one screen of Three Tables was made" aria-label="Watch how one screen of Three Tables was made. 51 seconds, no sound">
           <picture><source media="(max-width:760px)" srcset="assets/home/machine-tall.jpg"><img src="assets/home/machine.jpg" alt="Three Tables: two stone arches with a toolbox and an abacus, and under them two round dishes. A red ball lies in the left dish" loading="lazy"></picture>
           <span class="go"><i><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg></i>Watch how I made this screen, 51 seconds</span>
         </button>
@@ -390,6 +403,18 @@ const BIG = [
     halves: [[1, 'Cutscene system', ['Controller, view and data are separate, and each scene is a data asset', 'The speaker lights up, and actor names are localized']],
       [2, 'Lighting', ['One day profile drives every light, the bloom and the colour grade on the game clock', 'The window light keeps its shape and follows the sun', 'Cards get a capped share of the lamp, so you can read them at every hour', 'AI helped with the cutscene code; Claude Code wrote much of the lighting code']]],
     acts: [['Demo on Steam', STEAM, 1, 0]], rep: ['obsidian-moon-cutscenes', 'obsidian-moon-lighting'] },
+  { id: 'wave', host: 'clientbig', title: 'Wave Spawner', single: 'wave-now.jpg', pos: '52% 50%', alt: ['A warrior fights amber monsters in front of a giant centipede that lies coiled round her burning eggs'],
+    line: 'A survival game for phones by Alex, an independent developer. I am his technical artist: maps, monsters, effects, menus and drawing speed.',
+    meta: 'Godot 4.5, GDScript, shaders, Blender. In development since November 2026.',
+    film: ['wave-film', 'Watch the six arenas, 87 seconds', 'Six arenas side by side, each with a giant in it: ice mother, centipede, tree, elephant, stone knight and skeleton king', 'Six arenas of Wave Spawner, and how I directed the Catacombs'],
+    leapsTitle: 'One arena, two leaps, seen from above',
+    leaps: [['wave-above-1.jpg', 'The sewers from above: a flat square with green canals and small lamps', 'The start: the sewers', ['A flat square of 200 by 200 metres', 'My first work here was the light: 60 lamps and 16 street grates, baked into one picture', '327 draw calls with 26 monsters']],
+      ['wave-above-2.jpg', 'The first cave from above: a round floor with a burning nest in the middle', 'Leap 1: my new concept', ['The square becomes a round cave with a burning nest in the middle', 'Every monster is amber now, so you see it on dark ground', '104 draw calls with 154 monsters']],
+      ['wave-above-3.jpg', 'The re-worked cave from above: the body of a giant centipede lies coiled through the whole floor', 'Leap 2: a giant under your feet', ['Sculpted in 3D and baked into one picture, light included', 'A giant mother lies coiled through the floor. Her head still turns after you.', '87 draw calls with 159 monsters, in about half the drawing time']]],
+    facts: [['Role', 'Technical artist: maps, heroes, monsters, effects, menus, drawing speed'], ['Team', 'Two people. It is Alex\u2019s game: he builds the rules and the balance.'], ['Stack', 'Godot 4.5, GDScript, Godot shaders, Blender'],
+      ['What I built', ['Six arena maps, each around one giant you stand on or beside', 'The re-worked cave draws in 1.18 ms, before 2.17, with 96,000 triangles instead of 184,000', '200 arrows in the air now take 28 draw calls, before 761', 'The frost spell takes 38, before 349', 'One colour family for all 11 monsters and 11 bosses', 'Every menu, and icons for the armor sets']],
+      ['AI', 'I design and direct the systems; Claude Code writes much of the code.'], ['Art', 'Many creatures and ground scans come from store packs, repainted for this game.'], ['Measured', 'All numbers come from a PC (RTX 3060) at phone size. The milliseconds and triangles are for the map without monsters.'], ['Where', 'In development, not public yet']],
+    acts: [] },
   { id: 'barn', host: 'gamesbig', title: 'Cowboy vs Hell', shift: [-14, 22], stops: [24, 85], pos: '50% 100%', then: ['barn-then.jpg', 0, '2025, by hand'], now: ['cvh-now.jpg', 2, '2026, reworked'], alt: ['The jam version: the farmer shoots a possessed cow', 'The rework: the cowboy shoots a burning demon'],
     line: 'A top-down monster shooter. It began as the jam game Darn! My Barn! and is now a six-wave run for web portals.',
     meta: 'Solo. Unity 6, C#, DOTS, WebGL.',
@@ -424,7 +449,7 @@ const OWN = {
   labs: { title: 'Four Unity asset labs', noPic: 1, line: 'Unity projects that test and catalog the Asset Store packs I own, so a game only gets packs that work in URP. Each lab runs its own checks and takes the same pictures every time.', facts: [['Stack', 'Unity 6 URP, C#'], ['Status', 'Private, since October 2026. The art in these pictures comes from store packs.']],
     labs: [['lab-vfx.jpg', 'VFX Lab', '2,451 store effects, each caught as five frames'], ['lab-char.jpg', 'Character Lab', '305 characters and creatures, rig checked'], ['lab-look.jpg', 'Look Lab', '103 looks: fog, sky, post, water'], ['lab-env.jpg', 'Env and Props Lab', '66 packs, checked for URP and budget']] },
 };
-const RACK = [['Thrion Tactics', '2020', 0, 'thrion'], ['Caterham', '2021', 0, 'caterham'], ['Pokefest 2', '2024', 0, 'pokefest'], ['Fraport VR', '2024', 0, 'fraport'], ['Island Project', '2024', 1, 'island'], ['Darn! My Barn!', '2025', 0, 'barn'], ['Pokefest 3', '2025', 0, 'pokefest'], ['Hack and Slash', '2025', 1, 'hs'], ['Obsidian Moon cutscenes', '2026', 1, 'om'], ['Thrion rebuild', '2026', 2, 'thrion'], ['Caterham takeover', '2026', 2, 'caterham'], ['Three Tables', '2026', 2, 'tables'], ['Escher in Code', '2026', 2, 'escher'], ['Obsidian Moon lighting', '2026', 2, 'om'], ['Cowboy vs Hell', '2026', 2, 'barn'], ['Hack and Slash now', '2026', 2, 'hs'], ['Last Credit', '2026', 2, 'credit']];
+const RACK = [['Thrion Tactics', '2020', 0, 'thrion'], ['Caterham', '2021', 0, 'caterham'], ['Pokefest 2', '2024', 0, 'pokefest'], ['Fraport VR', '2024', 0, 'fraport'], ['Island Project', '2024', 1, 'island'], ['Darn! My Barn!', '2025', 0, 'barn'], ['Pokefest 3', '2025', 0, 'pokefest'], ['Hack and Slash', '2025', 1, 'hs'], ['Obsidian Moon cutscenes', '2026', 1, 'om'], ['Thrion rebuild', '2026', 2, 'thrion'], ['Caterham takeover', '2026', 2, 'caterham'], ['Three Tables', '2026', 2, 'tables'], ['Escher in Code', '2026', 2, 'escher'], ['Obsidian Moon lighting', '2026', 2, 'om'], ['Cowboy vs Hell', '2026', 2, 'barn'], ['Hack and Slash now', '2026', 2, 'hs'], ['Last Credit', '2026', 2, 'credit'], ['Wave Spawner', '2026', 2, 'wave']];
 const ARCS = [[0, 9], [1, 10], [5, 14], [8, 13], [7, 15]];
 
 const act = ([t, h, main, play]) => `<a class="btn${main ? ' main' : ''}" href="${h}">${play ? PLAY : ''}${t}</a>`;
@@ -433,7 +458,7 @@ const tag = (side, [, , t]) => `<span class="tag ${side}">${t}</span>`;
 function compare(el, c) {
   el.classList.add('cmp'); el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', `${c.title}: compare before and after`);
   el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', 100);
-  const [lo, hi] = c.stops || [2, 98], look = i => (c.shift ? `--s:${c.shift[i]}%;` : '') + (c.pos ? `object-position:${c.pos}` : '');
+  const [lo, hi] = c.stops || [2, 98], look = i => (c.shift ? `--s:${c.shift[i]}%;` : '') + (c.poss ? `object-position:${c.poss[i]}` : c.pos ? `object-position:${c.pos}` : '');
   el.innerHTML = `<div class="half"><img src="assets/home/${c.then[0]}" alt="${c.alt[0]}" style="${look(0)}"></div><div class="half now"><img src="assets/home/${c.now[0]}" alt="${c.alt[1]}" style="${look(1)}"></div>${tag('a', c.then)}${tag('b', c.now)}<div class="edge"><div class="grip"><svg viewBox="0 0 22 14" aria-hidden="true"><path d="M6 2L1 7l5 5M16 2l5 5-5 5M1 7h20"/></svg></div></div>`;
   let x = 50, down = false;
   const put = v => { x = Math.max(lo, Math.min(hi, v)); el.style.setProperty('--x', x + '%'); el.setAttribute('aria-valuenow', Math.round(x)); };
@@ -445,11 +470,11 @@ function compare(el, c) {
   el.addEventListener('keydown', e => { const s = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (s) { put(x + s); e.preventDefault(); } });
 }
 const body = c => `<div class="head"><h3>${c.title}</h3><div><p>${c.line}</p><p class="meta">${c.meta}</p></div></div>
-  <div class="halves">${c.halves.map(([, h, l]) => `<div><h4>${h}</h4><ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>
+  ${c.leaps ? `<div class="leaps"><h4>${c.leapsTitle}</h4><div>${c.leaps.map(([i, a, h, l]) => `<figure><div class="still"><img src="assets/home/${i}" alt="${a}" loading="lazy"></div><h5>${h}</h5><ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></figure>`).join('')}</div></div>` : `<div class="halves">${c.halves.map(([, h, l]) => `<div><h4>${h}</h4><ul>${l.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div>`}
   <div class="row">${c.acts.map(act).join('')}${explore(c)}</div>`;
 for (const c of BIG) {
   const el = document.createElement('article'); el.className = 'proj'; el.id = c.id;
-  el.innerHTML = (c.then ? '<div></div>' : `<div class="still"><picture>${c.tall ? `<source media="(max-width:760px)" srcset="assets/home/${c.tall}">` : ''}<img src="assets/home/${c.single}" alt="${c.alt[0]}" loading="lazy" style="object-position:${c.pos || '50% 50%'}"></picture></div>`) + body(c);
+  el.innerHTML = (c.then ? '<div></div>' : c.film ? `<button class="film" type="button" data-src="${c.film[0]}" data-label="${c.film[3]}" aria-label="${c.film[1]}, no sound"><picture><source media="(max-width:760px)" srcset="assets/home/${c.film[0]}-tall.jpg"><img src="assets/home/${c.film[0]}.jpg" alt="${c.film[2]}" loading="lazy"></picture><span class="go"><i>${'<svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg>'}</i>${c.film[1]}</span></button>` : `<div class="still"><picture>${c.tall ? `<source media="(max-width:760px)" srcset="assets/home/${c.tall}">` : ''}<img src="assets/home/${c.single}" alt="${c.alt[0]}" loading="lazy" style="object-position:${c.pos || '50% 50%'}"></picture></div>`) + body(c);
   if (c.then) compare(el.firstElementChild, c);
   $(c.host).append(el);
 }
@@ -460,10 +485,10 @@ for (const c of SMALL) {
 }
 
 /* the film. On a phone it takes the tall cut */
-$('film').onclick = () => {
-  const b = $('film'), src = matchMedia('(max-width:760px)').matches ? 'assets/home/machine-tall.mp4' : 'assets/home/machine.mp4';
+for (const b of document.querySelectorAll('button.film')) b.onclick = () => {
+  const src = `assets/home/${b.dataset.src}${matchMedia('(max-width:760px)').matches ? '-tall' : ''}.mp4`;
   if (b.dataset.on) return; b.dataset.on = 1;
-  const v = document.createElement('video'); Object.assign(v, { controls: true, playsInline: true, muted: true, tabIndex: 0 }); v.setAttribute('aria-label', 'How one screen of Three Tables was made');
+  const v = document.createElement('video'); Object.assign(v, { controls: true, playsInline: true, muted: true, tabIndex: 0 }); v.setAttribute('aria-label', b.dataset.label);
   v.src = src;
   const box = document.createElement('div'); box.className = 'film'; box.append(v); b.replaceWith(box); v.play().catch(() => {}); v.focus({ preventScroll: true });
 };
