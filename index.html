@@ -23,7 +23,7 @@
 /* r8, 2026-12-22. Kept from the two sites Chris picked (Housemarque, Annapurna): black page, white text, the game art carries the
    colour, one big picture per project, white pill buttons. Changed after the recruiter test and the design hat:
    - the first screen IS the before/after (same throne scene, 2023 and 2026), so the page opens with its own idea
-   - every big project says what was made by hand and what was made with AI, under the matching half of its picture
+   - every big project says what was made when, under the matching half of its picture; AI is named once, where it wrote code
    - one type family in two widths: wide and heavy for names, normal for reading; sentence case; no dotted lines, no arrows
    - round means "press me"; pictures have square corners */
 :root{--bg:#000;--ink:#fff;--soft:#c4c4c4;--dim:#949494;--rule:rgba(255,255,255,.16);--gut:clamp(20px,4.2vw,60px)}
@@ -356,7 +356,7 @@ body.open .panel{transform:none;visibility:visible;transition:transform .3s ease
 
     <section class="sec" id="ai">
       <h2>How AI changed my work</h2>
-      <p class="intro">I started with Unity in 2018 and built by hand, then with AI helping on code. Since 2026 I direct AI agents: I design and direct the systems, and Claude Code writes much of the code. Pick a project to jump to it.</p>
+      <p class="intro">I started with Unity in 2018. Since 2026 I direct AI agents: I design and direct the systems, and Claude Code writes much of the code. Pick a project to jump to it.</p>
       <div class="legend" id="legend"></div>
       <div class="rack"><svg class="arcs" id="arcs" aria-hidden="true"></svg><div class="vials" id="vials"></div></div>
       <div class="groups" id="groups"></div>
@@ -401,15 +401,15 @@ function strand(ai, h, x0) {
 const mini = ai => `<svg width="12" height="20" viewBox="0 0 12 20" style="flex:none" aria-hidden="true">${strand(ai, 20, 6)}</svg>`;
 const glass = ai => `<svg class="glass" width="28" height="84" viewBox="0 0 28 84" aria-hidden="true"><rect x="2" width="24" height="7" rx="2" fill="#5a5a5a"/><path d="M3 7V65a11 11 0 0 0 22 0V7" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.3)"/><g transform="translate(0,9)">${strand(ai, 66, 14)}</g></svg>`;
 const PLAY = '<svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg>';
-const ERA = ['Made by hand', 'AI helps with code', 'I direct, Claude Code writes much of the code'];
+const ERA = ['Before AI agents', 'AI helps with code', 'I direct, Claude Code writes much of the code'];
 
 const STEAM = 'https://store.steampowered.com/app/3462170/Obsidian_Moon/', BARN = 'https://d3vcrow.itch.io/darn-my-barn';
 /* halves: [AI level, heading, lines]. The left half belongs to the left side of the picture, the right half to the right side */
 const BIG = [
-  { id: 'thrion', host: 'gamesbig', title: 'Thrion Tactics', then: ['thrion-then.jpg', 0, '2023, by hand'], now: ['thrion-now.jpg', 2, '2026, rebuilt'], alt: ['The old title scene: a skeleton king on a throne', 'The new title scene: a horned demon in a burning hall'],
+  { id: 'thrion', host: 'gamesbig', title: 'Thrion Tactics', then: ['thrion-then.jpg', 0, '2023'], now: ['thrion-now.jpg', 2, '2026, rebuilt'], alt: ['The old title scene: a skeleton king on a throne', 'The new title scene: a horned demon in a burning hall'],
     line: 'Turn-based arena strategy from Pyles Studio, the studio I run with Dimitris. In development, with a free demo.',
     meta: 'Development director and Unity engineer. Unity 6, URP, Photon PUN2, FMOD.',
-    halves: [[0, '2020 to 2024, by hand', ['Four playable champions, fog of war, inventory and loot', 'PlayFab login, lobby, stats and player progression', 'Additive scenes, object pooling, Cinemachine cameras and FMOD audio']],
+    halves: [[0, '2020 to 2024', ['Four playable champions, fog of war, inventory and loot', 'PlayFab login, lobby, stats and player progression', 'Additive scenes, object pooling, Cinemachine cameras and FMOD audio']],
       [2, '2026 rebuild', ['Online play over Photon, with a lobby and room codes', 'For the next version: rules in plain C# with NUnit tests', 'I designed and directed it; Claude Code wrote much of the code']]],
     acts: [['Watch the trailer', 'https://youtu.be/qTDso4A0BUs', 1, 1], ['Free demo', 'https://gamejolt.com/games/ThrionTactics/807396', 0, 0]], rep: ['thrion-tactics-2023', 'thrion-2026'] },
   { id: 'om', host: 'clientbig', title: 'Obsidian Moon', pos: '50% 24%', then: ['om-before.jpg', null, 'Before'], now: ['om-after.jpg', null, 'After my lighting'], alt: ['The desk before the new lighting', 'The same desk with the new lighting'],
@@ -423,11 +423,11 @@ const BIG = [
     meta: 'Unity developer and product owner at Renderapp, 2021 to 2024. I led the team in busy periods. Unity, 3ds Max, Node.js.',
     cutsAlt: 'One Caterham Seven cut out of six builds: green, silver, yellow, purple, orange and black. The lines of the car run on from cut to cut',
     cuts: [['cat-green.jpg', 'Green', '#17382b'], ['cat-silver.jpg', 'Silver', '#a3a3a3'], ['cat-yellow.jpg', 'Yellow', '#f0a31c'], ['cat-purple.jpg', 'Purple', '#7a2f96'], ['cat-orange.jpg', 'Orange', '#f2540f'], ['cat-black.jpg', 'Black', '#111']],
-    halves: [[0, '2021 to 2024, by hand', ['Car data from 3ds Max, made ready for Unity', 'The Unity render setup: lighting, materials and render settings', 'Unity editor tools that check the car data'],
+    halves: [[0, '2021 to 2024', ['Car data from 3ds Max, made ready for Unity', 'The Unity render setup: lighting, materials and render settings', 'Unity editor tools that check the car data'],
         [['cat-above.jpg', 'A silver Seven from above', 'From above'], ['cat-seats.jpg', 'Two race seats with harnesses in front of the roll cage', 'Seats']]],
       [2, '2026, alone with Claude Code', ['Renderapp closed at the end of 2024, and the work followed me', 'Built the US version: cars, packs, prices and rules, next to the UK and EU ones'],
         [['cat-dash-uk.jpg', 'The dashboard of the UK car, steering wheel on the right', 'UK: wheel on the right'], ['cat-dash-us.jpg', 'The dashboard of the US car, steering wheel on the left', 'US: wheel on the left']]]],
-    facts: [['Role', 'Unity developer and product owner, 2021 to 2024. In 2026 I do the work alone.'], ['Stack', 'Unity, 3ds Max, Node.js'], ['Versions', 'UK, EU and US'], ['AI', 'None until 2024. In 2026 I direct, and Claude Code writes much of the code.'], ['Pictures', 'All car pictures on this card come from the configurator.'], ['Where', 'Live on caterhamcars.com']],
+    facts: [['Role', 'Unity developer and product owner, 2021 to 2024. In 2026 I do the work alone.'], ['Stack', 'Unity, 3ds Max, Node.js'], ['Versions', 'UK, EU and US'], ['AI', 'Since 2026 I direct, and Claude Code writes much of the code.'], ['Pictures', 'All car pictures on this card come from the configurator.'], ['Where', 'Live on caterhamcars.com']],
     acts: [['Open the configurator', 'https://caterhamcars.com/en/configurator', 1, 0]] },
   { id: 'wave', host: 'clientbig', title: 'Wave Spawner', single: 'wave-now.jpg', pos: '52% 50%', alt: ['A warrior fights amber monsters in front of a giant centipede that lies coiled round her burning eggs'],
     line: 'A survival game for phones by Alex, an independent developer. I am his technical artist: maps, monsters, effects, menus and drawing speed.',
@@ -441,10 +441,10 @@ const BIG = [
       ['What I built', ['Six arena maps, each around one giant you stand on or beside', 'The re-worked cave draws in 1.18 ms, before 2.17, with 96,000 triangles instead of 184,000', '200 arrows in the air now take 28 draw calls, before 761', 'The frost spell takes 38, before 349', 'One colour family for all 11 monsters and 11 bosses', 'Every menu, and icons for the armor sets']],
       ['AI', 'I design and direct the systems; Claude Code writes much of the code.'], ['Art', 'Many creatures and ground scans come from store packs, repainted for this game.'], ['Measured', 'All numbers come from a PC (RTX 3060) at phone size. The milliseconds and triangles are for the map without monsters.'], ['Where', 'In development, not public yet']],
     acts: [] },
-  { id: 'barn', host: 'gamesbig', title: 'Cowboy vs Hell', shift: [-14, 22], stops: [24, 85], pos: '50% 100%', then: ['barn-then.jpg', 0, '2025, by hand'], now: ['cvh-now.jpg', 2, '2026, reworked'], alt: ['The jam version: the farmer shoots a possessed cow', 'The rework: the cowboy shoots a burning demon'],
+  { id: 'barn', host: 'gamesbig', title: 'Cowboy vs Hell', shift: [-14, 22], stops: [24, 85], pos: '50% 100%', then: ['barn-then.jpg', 0, '2025'], now: ['cvh-now.jpg', 2, '2026, reworked'], alt: ['The jam version: the farmer shoots a possessed cow', 'The rework: the cowboy shoots a burning demon'],
     line: 'A top-down monster shooter. It began as the jam game Darn! My Barn! and is now a six-wave run for web portals.',
-    meta: 'Solo. Unity 6, C#, DOTS, WebGL.',
-    halves: [[0, '2025, by hand, in 17 days', ['The left and right hand fight independently', 'DOTS local avoidance moves the monster swarms', 'A shop, an inventory and three farm-monster bosses']],
+    meta: 'Solo. Unity 6, C#, WebGL.',
+    halves: [[0, '2025, made in 17 days', ['The left and right hand fight independently', 'Horns, hands and ears have their own health and come off', 'A shop, an inventory and three farm-monster bosses']],
       [2, '2026 rework, with Claude Code', ['A 30-tile upgrade tree, three new enemies and an endless mode', 'A web build of 40 MB', 'Not released yet']]],
     acts: [['Play the 2025 version', BARN, 1, 1]], rep: ['darn-my-barn-2025', 'darn-my-barn-2026'] },
   { id: 'escher', host: 'gamesbig', title: 'Escher in Code', single: 'escher-now.jpg', tall: 'escher-now-tall.jpg', alt: ['White geese and black carp fly out of the gate of a small town under a patterned moon, one goose and one carp are red'],
@@ -458,9 +458,9 @@ const BIG = [
     acts: [['Open the site', 'https://escher-in-code.netlify.app', 1, 0]] },
 ];
 const SMALL = [
-  { id: 'fraport', host: 'clientsmall', title: 'Fraport VR Experience', img: 'fraport.jpg', alt: 'Two people in VR headsets on moving seats at the airport', line: 'One VR ride for two people at the airport. I moved it from HTC Vive to Meta Quest 3. Senior contract, 2024, by hand.',
-    facts: [['Role', 'Senior Unity developer, contract via e-Point'], ['Stack', 'Unity, Meta Quest 3, OpenXR, MRTK'], ['What I did', ['Moved the ride from HTC Vive to Meta Quest 3', 'Worked from an old codebase without documentation', 'Kept the D-BOX motion seats, the two-user TCP networking and the localization working']], ['AI', 'None, made by hand'], ['Where', 'At the airport, no public build']], acts: [] },
-  { id: 'pokefest', host: 'clientsmall', title: 'Pokefest 2 and 3', img: 'pokefest.jpg', alt: 'A side-scrolling fan game with pipes, bricks and a small trainer', line: 'Paid fan games for two live festivals, one with more than 20,000 visitors. Solo, 2024 and 2025, by hand.', acts: [['Watch the gameplay', 'https://youtu.be/fU8lNrKd_2s', 0, 1]], rep: ['pokefest-2', 'pokefest-3'] },
+  { id: 'fraport', host: 'clientsmall', title: 'Fraport VR Experience', img: 'fraport.jpg', alt: 'Two people in VR headsets on moving seats at the airport', line: 'One VR ride for two people at the airport. I moved it from HTC Vive to Meta Quest 3. Senior contract, 2024.',
+    facts: [['Role', 'Senior Unity developer, contract via e-Point'], ['Stack', 'Unity, Meta Quest 3, OpenXR, MRTK'], ['What I did', ['Moved the ride from HTC Vive to Meta Quest 3', 'Worked from an old codebase without documentation', 'Kept the D-BOX motion seats, the two-user TCP networking and the localization working']], ['Where', 'At the airport, no public build']], acts: [] },
+  { id: 'pokefest', host: 'clientsmall', title: 'Pokefest 2 and 3', img: 'pokefest.jpg', alt: 'A side-scrolling fan game with pipes, bricks and a small trainer', line: 'Paid fan games for two live festivals, one with more than 20,000 visitors. Solo, 2024 and 2025.', acts: [['Watch the gameplay', 'https://youtu.be/fU8lNrKd_2s', 0, 1]], rep: ['pokefest-2', 'pokefest-3'] },
   { id: 'credit', host: 'gamesplay', title: 'Last Credit', img: 'lastcredit.jpg', pos: '50% 0%', alt: 'Six kids stand between two rows of arcade machines, under the title Last Credit', line: "Lou's arcade, 1999: twelve machines you can play, and the other kids' high scores to beat. A 3D browser game in JavaScript, public since December 2026.",
     facts: [['Role', 'Solo'], ['Stack', 'JavaScript, Three.js, Web Audio'], ['What I built', ['Twelve arcade games in one 3D shop, each with its own rules', 'High-score boards that the other kids climb while you sleep', 'Kids who watch you play, bet tokens and give advice', 'An opening and an ending told in 3D']], ['AI', 'I design and direct the systems; Claude Code writes much of the code.'], ['Where', 'Public on Playgama']], acts: [['Play in your browser', 'https://playgama.com/sandbox/game/xu7fxkzy2klrl7', 1, 1]] },
   { id: 'tables', host: 'gamesplay', title: 'Three Tables', img: 'tables.jpg', pos: '50% 0%', alt: 'A stone table in black water under a bent hall of arches, with a white light in an orange ring above it, and the title Three Tables', line: 'Three bets look the same and behave like three different universes. TypeScript, no engine. 2026.', acts: [['Play in your browser', 'three-tables/', 1, 1]], rep: ['three-tables'], film: 1 },
@@ -600,7 +600,7 @@ document.querySelectorAll('.hero,section[id]').forEach(s => io.observe(s));
    the Three Tables build is live now, one commit count for Obsidian Moon, and no unapproved haze */
 const F = Object.fromEntries(FILES.map(f => [f.slug, f]));
 const flat = t => String(t).replace(/^Heavy AI: /, '').replace(/ \u00b7 /g, ', ').replace(/ and a cool daytime haze/, '').replace(/489 of the project's 1,135/, "505 of the project's 1,157").replace(/Local build; not public yet/, 'Live, in your browser');
-const TAB = { 'thrion-tactics-2023': [0, 'By hand'], 'thrion-2026': [2, '2026'], 'darn-my-barn-2025': [0, '2025'], 'darn-my-barn-2026': [2, '2026'], 'obsidian-moon-cutscenes': [1, 'Cutscenes'], 'obsidian-moon-lighting': [2, 'Lighting'], 'pokefest-2': [0, 'Pokefest 2'], 'pokefest-3': [0, 'Pokefest 3'], 'three-tables': [2, ''] };
+const TAB = { 'thrion-tactics-2023': [0, '2020 to 2024'], 'thrion-2026': [2, '2026'], 'darn-my-barn-2025': [0, '2025'], 'darn-my-barn-2026': [2, '2026'], 'obsidian-moon-cutscenes': [1, 'Cutscenes'], 'obsidian-moon-lighting': [2, 'Lighting'], 'pokefest-2': [0, 'Pokefest 2'], 'pokefest-3': [0, 'Pokefest 3'], 'three-tables': [2, ''] };
 const ALL = Object.fromEntries([...BIG, ...SMALL].map(c => [c.id, c])); let opener = null;
 const row = (k, v) => !v || !v.length ? '' : `<dt>${k}</dt><dd>${Array.isArray(v) ? `<ul>${v.map(x => `<li>${flat(x)}</li>`).join('')}</ul>` : flat(v)}</dd>`;
 function openPanel(id, t = -1) {
