@@ -2,7 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* A PHONE SHOWS THE WHOLE GAME, WHATEVER ITS BROWSER LEAVES OF THE GLASS. A browser's bars can leave about 300 px of height on a phone held sideways; the game is laid out for 375 and more.
+   So the page is laid out at the height it needs and shown smaller as one picture: nothing is cut, nothing is pressed together. `?phonefit=0` = as it was. */
+(function () {
+  var m = document.querySelector('meta[name=viewport]'), small = Math.min(screen.width, screen.height);
+  if (!m || small > 560 || !matchMedia('(pointer:coarse)').matches || location.search.indexOf('phonefit=0') >= 0) return;
+  var last = 0;
+  function fit() {
+    if (window.visualViewport && visualViewport.scale > 1.02 && last && Math.abs(visualViewport.width * visualViewport.scale - innerWidth) < 2) return;   /* (a finger has made it larger) */
+    var land = innerWidth > innerHeight, wide = land ? Math.max(screen.width, screen.height) : small, share = innerHeight / innerWidth, need = land ? 375 : 667, w = Math.max(wide, Math.round(need / share));
+    if (Math.abs(w - last) < 3) return;
+    last = w; m.setAttribute('content', (w === wide ? 'width=device-width, initial-scale=1' : 'width=' + w) + ', viewport-fit=cover');
+  }
+  /* (while the page loads a browser may still say the wrong height: it is asked again) */
+  fit(); requestAnimationFrame(fit); document.addEventListener('DOMContentLoaded', fit); addEventListener('load', fit); addEventListener('pageshow', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  /* where a browser lets a page have the whole glass (Android; an iPhone's Safari does not), the first press takes it */
+  addEventListener('click', function () { var d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && innerHeight < screen.height * 0.97) d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); }, { once: true });
+})();
+</script>
 <title>three tables</title>
 <link rel="preload" as="image" href="./start-well.webp" fetchpriority="high">
 <link rel="preload" as="image" href="./start-table.webp" fetchpriority="high" media="(min-aspect-ratio: 200/209)">
@@ -199,7 +219,7 @@
     // the ember, and the light that is on it before the lamp is
     const e = s.youR, E = 9 * e, em = [];
     for (let i = 0; i <= 18; i++) { const d = (i / 18) ** 1.6 * 9, g = 0.34 * Math.exp(-d * d / 5) + 0.10 * Math.exp(-d / 5.5) * (1 - (d / 9) ** 4), c = 0.95 * Math.exp(-d * d / 0.42); em.push('rgb(' + [0.902 * g + c, 0.302 * g + 0.60 * c, 0.161 * g + 0.38 * c].map((v) => Math.min(255, Math.round(v * 255))).join(',') + ') ' + ((d / 9) * 100).toFixed(2) + '%'); }
-    parts.you = el(disc(s.cx, s.youY, E) + 'background:radial-gradient(closest-side,' + em.join(',') + ');mix-blend-mode:lighten', box);
+    if (!location.search.includes('halltable=0')) parts.you = el('display:none', box); else parts.you = el(disc(s.cx, s.youY, E) + 'background:radial-gradient(closest-side,' + em.join(',') + ');mix-blend-mode:lighten', box);
     if (!still) parts.you.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: 1963, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
     // the title, where the game will set it (app.ts fitTitle)
     const t = el('left:0;right:0;top:' + px(s.titleY) + ';transform:translateY(-100%);text-align:center;font-style:normal;letter-spacing:.22em;color:#DCD7D0;font-size:clamp(17px,1.55vw,30px);opacity:.62', box);
