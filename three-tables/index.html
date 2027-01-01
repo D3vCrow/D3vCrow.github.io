@@ -1,3 +1,328 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Three Tables</title>
-<meta http-equiv="refresh" content="0; url=./redesign/web/?cold=1"><link rel="canonical" href="./redesign/web/"></head>
-<body><p><a href="./redesign/web/?cold=1">Open Three Tables</a></p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="./redesign/web/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* A PHONE SHOWS THE WHOLE GAME, WHATEVER ITS BROWSER LEAVES OF THE GLASS. A browser's bars can leave about 300 px of height on a phone held sideways; the game is laid out for 375 and more.
+   So the page is laid out at the height it needs and shown smaller as one picture: nothing is cut, nothing is pressed together. `?phonefit=0` = as it was. */
+(function () {
+  var m = document.querySelector('meta[name=viewport]'), small = Math.min(screen.width, screen.height);
+  if (!m || small > 560 || !matchMedia('(pointer:coarse)').matches || location.search.indexOf('phonefit=0') >= 0) return;
+  var last = 0;
+  function fit() {
+    if (window.visualViewport && visualViewport.scale > 1.02 && last && Math.abs(visualViewport.width * visualViewport.scale - innerWidth) < 2) return;   /* (a finger has made it larger) */
+    var land = innerWidth > innerHeight, wide = land ? Math.max(screen.width, screen.height) : small, share = innerHeight / innerWidth, need = land ? 375 : 667, w = Math.max(wide, Math.round(need / share));
+    if (Math.abs(w - last) < 3) return;
+    last = w; m.setAttribute('content', (w === wide ? 'width=device-width, initial-scale=1' : 'width=' + w) + ', viewport-fit=cover');
+  }
+  /* (while the page loads a browser may still say the wrong height: it is asked again) */
+  fit(); requestAnimationFrame(fit); document.addEventListener('DOMContentLoaded', fit); addEventListener('load', fit); addEventListener('pageshow', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+  /* where a browser lets a page have the whole glass (Android; an iPhone's Safari does not), the first press takes it */
+  addEventListener('click', function () { var d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && innerHeight < screen.height * 0.97) d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); }, { once: true });
+})();
+</script>
+<title>Three Tables</title>
+<link rel="modulepreload" fetchpriority="high" href="./app-17ec1ea436.js">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Three Tables">
+<link rel="manifest" href="./app.webmanifest"><link rel="icon" type="image/png" href="./icon-192.png?v=138abe798d"><link rel="apple-touch-icon" href="./icon-180.png?v=7400dc303d">
+<script>
+/* PIXELS (2027-01-01, "better graphics with better performance ... without lags"): how many pixels the big pictures are drawn with. Every screen drew 1.4 to 2.6 million of them on any device. Now a phone begins
+   at 1.1 million and a computer at 2.6; while the game is played its frames are timed, and a device that cannot keep up gets fewer on its next screen, one that keeps up easily gets more. It is remembered. Words, buttons
+   and prints stay at the screen's own sharpness (sharp.ts). ?pixels=0 = as it was, ?pixels=1.5 = a fixed number of millions. */
+(function () {
+  var q = (location.search.match(/[?&]pixels=([\d.]+)/) || [])[1], own = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || {}, real = own.get ? function () { return own.get.call(window) || 1; } : function () { return own.value || 1; };
+  window.__sharp = real;
+  if (q === '0' || !own.configurable) return;
+  var KEY = 'three-tables.pixels', hand = matchMedia('(pointer:coarse)').matches, MAX = hand ? 2.0 : 4.2, MIN = 0.45, now = hand ? 1.1 : 2.6, next, roof = MAX, good = 0, was = 0;
+  try { var k = JSON.parse(localStorage.getItem(KEY) || 'null'); if (k && k.m >= MIN && k.m <= MAX) { now = k.m; roof = k.r || MAX; } } catch (e) { /* no store: it begins anew */ }
+  if (q) { now = Number(q); roof = now; }
+  next = now;
+  Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return Math.max(0.6, Math.min(real(), Math.sqrt(now * 1e6 / Math.max(1, innerWidth * innerHeight)))); } });
+  window.__pixels = function () { if (next !== now) { now = next; try { localStorage.setItem(KEY, JSON.stringify({ m: now, r: roof })); } catch (e) { /* no store */ } } };
+  window.__pixelsNow = function () { return { now: now, next: next, roof: roof, good: good }; };
+  if (q) return;
+  /* after a press, and a little later than it: 84 frames. Half of them are quicker than `mid`, nine in ten than `slow` */
+  var busy = false;
+  function look() {
+    if (busy || document.hidden) return; busy = true; var a = [], p = 0, n = 0;
+    (function f(t) { if (p) { var d = t - p; if (d < 200) a.push(d); } p = t; if (++n < 84) requestAnimationFrame(f); else { busy = false; judge(a); } })(0);
+  }
+  function judge(a) {
+    if (a.length < 50) return; a.sort(function (x, y) { return x - y; }); var mid = a[a.length >> 1], slow = a[Math.floor(a.length * 0.9)];
+    if (next !== now) return;
+    if (mid > 22) {
+      /* a phone that saves its battery shows 30 pictures a second whatever is drawn: fewer pixels changed nothing, so they come back */
+      if (was && Math.abs(mid - was) < 2.5 && now < 0.8) { next = Math.min(roof, 1.0); was = 0; return; }
+      was = mid; good = 0; roof = Math.max(MIN, now * 0.97); next = Math.max(MIN, now * (mid > 40 ? 0.55 : 0.72));
+    } else if (mid < 18.5 && slow < 21) { if (++good >= 4 && now < roof * 0.98) { good = 0; next = Math.min(roof, now * 1.25); } } else good = 0;
+  }
+  addEventListener('click', function () { setTimeout(look, 900); }, true); addEventListener('keydown', function () { setTimeout(look, 900); }, true); setTimeout(look, 5000);
+})();
+</script>
+<link rel="preload" as="image" href="./start-well.webp?v=eb378ea8e8" fetchpriority="high">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./lit-step.webp?v=6579299316" media="not all and (pointer:coarse) and (max-device-width:960px)">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./lit-step-small.webp?v=2c0bad67b7" media="(pointer:coarse) and (max-device-width:960px)">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./title-well.webp?v=0c8240b4ec">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./hall.glsl?v=58a602881a">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./hall-table-ready.webp?v=c1497d2f3a">
+<link rel="preload" as="image" fetchpriority="low" href="./stone-say.webp?v=34427c8b23">
+<link rel="preload" as="image" fetchpriority="low" href="./stone-tablet.webp?v=06927c72e3">
+<link rel="preload" as="image" fetchpriority="low" href="./stone-key.webp?v=c24e2073df">
+<link rel="preload" as="image" href="./start-table.webp?v=85f00ef4ad" fetchpriority="high" media="(min-aspect-ratio: 200/209)">
+<link rel="preload" as="image" href="./start-table-tall.webp?v=0398af7d72" fetchpriority="high" media="(max-aspect-ratio: 20/21)">
+<style>
+  :root{
+    --t0:11.5px; --t1:13.6px; --t2:17px; --t3:20.5px; --t4:25.5px; --t5:32px;
+    --ink:#DCD7D0; --dim:#8A8681; --note:#6F6B66; --faint:#4E4A46; --ghost:#2C2925; --acc:#E64D29;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+    --voice:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,serif;
+  }
+  html,body{margin:0;background:#050505;color:var(--dim);font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .voice{font-family:var(--voice);font-size:1.14em;letter-spacing:.005em;line-height:1.7}
+  .label{text-transform:uppercase;letter-spacing:.16em}
+  .rail{position:absolute;left:0;right:0;height:2px;pointer-events:none;z-index:2}
+  .lite{position:absolute;top:0;height:2px;width:30%;margin-left:-15%;
+    background:linear-gradient(90deg,rgba(226,220,210,0),rgba(226,220,210,.9),rgba(226,220,210,0));
+    transition:left .66s cubic-bezier(.33,0,.16,1), width .66s cubic-bezier(.33,0,.16,1),
+               margin-left .66s cubic-bezier(.33,0,.16,1), filter .5s ease, opacity .5s ease}
+  .lite.acc{background:linear-gradient(90deg,rgba(230,77,41,0),rgba(255,138,96,.95),rgba(230,77,41,0))}
+  .rim{position:absolute;inset:-1px;pointer-events:none;opacity:0;z-index:3;
+    transition:opacity .5s ease}
+  .pnl.picked .rim{opacity:0}
+  .pnl.picked{box-shadow:0 0 42px 2px rgba(230,86,44,.22),
+    inset 0 0 90px rgba(232,120,70,.12) !important}
+  .rim b{position:absolute;background-color:var(--acc)}
+  .rim .rt,.rim .rb{left:0;right:0;height:10px;
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M8 0.7c2.4 1.8 2.4 6.8 0 8.6c-2.4-1.8-2.4-6.8 0-8.6z' fill='%23fff'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M8 0.7c2.4 1.8 2.4 6.8 0 8.6c-2.4-1.8-2.4-6.8 0-8.6z' fill='%23fff'/%3E%3C/svg%3E");
+    -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;
+    -webkit-mask-size:16px 10px;mask-size:16px 10px}
+  .rim .rt{top:-5px} .rim .rb{bottom:-5px}
+  .rim .rl,.rim .rr{top:0;bottom:0;width:10px;
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M0.7 8c1.8-2.4 6.8-2.4 8.6 0c-1.8 2.4-6.8 2.4-8.6 0z' fill='%23fff'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M0.7 8c1.8-2.4 6.8-2.4 8.6 0c-1.8 2.4-6.8 2.4-8.6 0z' fill='%23fff'/%3E%3C/svg%3E");
+    -webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
+    -webkit-mask-size:10px 16px;mask-size:10px 16px}
+  .rim .rl{left:-5px} .rim .rr{right:-5px}
+  .plate{background:linear-gradient(160deg,#1C1814,#141210 55%,#0E0C0A);
+    box-shadow:0 0 0 2.2px rgba(6,5,4,.95),0 0 0 3.1px rgba(242,238,232,.055),
+      inset 0 1px 0 rgba(242,238,232,.09),inset 0 -1px 0 rgba(0,0,0,.55);
+    transition:box-shadow .18s, opacity .3s, transform .3s}
+  .buyplate{transition:transform .1s ease, filter .12s ease}
+  .buyplate:active{transform:translateY(2px) scale(.984); filter:brightness(1.6)}
+  .feltspot{transition:box-shadow .12s ease, transform .1s ease}
+  .feltspot:not([data-off]):hover{box-shadow:0 0 0 1px rgba(214,208,198,.62),inset 0 0 0 1px rgba(0,0,0,.4)!important}
+  .feltspot:not([data-off]):active{transform:translateY(1px)}
+  .tick{width:15px;height:6px;background:rgb(19,17,16);
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.8),0 0 0 .9px rgba(242,238,232,.09)}
+  .tick.on{background:linear-gradient(0deg,#4A4641,#332F2B);
+    box-shadow:inset 0 1px 0 rgba(242,238,232,.42),0 0 0 .9px rgba(242,238,232,.13)}
+  .tick.now{background:var(--acc);
+    box-shadow:inset 0 1px 0 rgba(255,236,224,.5),0 0 0 .9px rgba(230,77,41,.32)}
+  #stage{min-height:100dvh;display:flex;flex-direction:column}
+  #body{flex:1;display:flex;flex-direction:column;min-height:0}
+  #stage.rig #body{flex:none;max-width:1000px;width:calc(100% - 32px);margin:20px auto 8px;
+    background:#0A0908;border:1px solid #2A2521;padding:16px 18px;box-sizing:border-box;display:block}
+  #stage.rig #btns{max-width:1000px;width:calc(100% - 32px);margin:0 auto 20px;display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:8px 18px;box-sizing:border-box}
+  #stage:not(.rig) #btns{display:none}
+  .pulse{display:inline-block;transform-origin:0 70%;will-change:transform}
+  #next{position:fixed;left:50%;bottom:min(7vh,56px);transform:translateX(-50%);z-index:40;display:none}
+  #next.on{display:block}
+  #next .press{min-width:210px;text-align:center;padding:13px 30px;font-size:var(--t1);letter-spacing:.06em;
+    box-shadow:inset 0 1px 0 rgba(220,215,208,.12),inset 0 -1px 0 rgba(0,0,0,.7),
+               inset 0 0 0 1px rgba(220,215,208,.06),0 2px 8px rgba(0,0,0,.6)}
+  #a2split [data-rev],#a2split [data-go]{cursor:pointer;transition:opacity .15s,filter .15s}
+  #a2split [data-rev]:hover{opacity:.85 !important;filter:brightness(1.3)}
+  #a2split [data-go]:hover{filter:brightness(1.6)}
+  #dev{position:fixed;left:10px;bottom:8px;z-index:50;font-size:var(--t0);color:var(--faint);
+    display:flex;gap:12px;align-items:baseline}
+  #dev:has(#seedTag:empty){visibility:hidden} 
+  #dev .press{padding:2px 8px;font-size:var(--t0);color:#A9A39A}
+  .press{
+    background:#100E0C;color:var(--dim);padding:9px 15px;cursor:pointer;
+    font-size:var(--t1);font-family:inherit;user-select:none;-webkit-user-select:none;
+    box-shadow:inset 0 1px 0 rgba(220,215,208,.10),inset 0 -1px 0 rgba(0,0,0,.65),
+               inset 0 0 0 1px rgba(220,215,208,.05),0 1px 0 rgba(0,0,0,.4);
+    transition:color .14s, background .10s, box-shadow .10s;
+  }
+  .press.stone{
+    background:linear-gradient(160deg,#191512,#121010 60%,#0C0A09);
+    box-shadow:0 0 0 1.4px rgba(6,5,4,.9),0 0 0 2.1px rgba(242,238,232,.05),
+      inset 0 1px 0 rgba(242,238,232,.07),inset 0 -1px 0 rgba(0,0,0,.5);
+    text-shadow:0 1px 0 rgba(0,0,0,.75);
+  }
+  .press:active{
+    background:#C9C2B8;color:#0B0A08;transform:translateY(1px);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.35);
+  }
+  .press.acc{color:var(--ink);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+  .press.dim{color:var(--ghost);cursor:default;
+    box-shadow:inset 0 1px 0 rgba(220,215,208,.04),inset 0 -1px 0 rgba(0,0,0,.3)}
+  .press.dim:active{background:#100E0C;color:var(--ghost);transform:none}
+  .coinface{
+    background:radial-gradient(circle at 38% 30%, #1A1713 0%, #100E0C 52%, #0B0A08 100%);
+    box-shadow:inset 0 1px 0 rgba(220,215,208,.12),inset 0 -2px 3px rgba(0,0,0,.7),
+               inset 0 0 0 4px rgba(201,194,184,.08),inset 0 0 0 9px rgba(201,194,184,.045),
+               0 2px 3px rgba(0,0,0,.5);
+  }
+  .coinface:active{background:#C9C2B8;color:#0B0A08}
+  @keyframes coinpulse{from{transform:scale(.5);opacity:.65}to{transform:scale(1.9);opacity:0}}
+  @keyframes scent{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes a3gain{from{transform:translateY(0);opacity:.95}to{transform:translateY(-34px);opacity:0}}
+  @keyframes handland{from{transform:translate(-50%,10px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+  @keyframes handlandL{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  @media (hover:hover){ .press:not(.dim):hover{color:var(--ink)} .press.acc:not(.dim):hover{color:#F2EEE8;background:#121009} .pnl:hover{border-color:#3A342E !important} }
+  @media (pointer:coarse){ .press{padding:12px 18px} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+  .kit #next{padding:6px 6px 5px;margin-bottom:-5px;
+    background:repeating-linear-gradient(0deg,rgba(242,238,232,.024) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#1C1A17,#100F0D);
+    box-shadow:0 1px 0 rgba(220,215,208,.15),0 15px 22px 3px rgba(0,0,0,.74)}
+  .kit #next::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:9px;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#2B2824,#403C36);
+    clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 100%,0 100%)}
+  .kit body:has(#a1felt) #next{bottom:min(3.2vh,26px)}
+  .kit #next .press{box-shadow:inset 0 1px 0 rgba(220,215,208,.20),inset 1px 0 0 rgba(220,215,208,.06),inset -1px 0 0 rgba(220,215,208,.10),inset 0 -1px 0 rgba(0,0,0,.7)}
+  .kit .press.low,.kit #a3autob,.kit #a3skipb{position:relative;clip-path:none;box-shadow:inset 0 1px 0 rgba(220,215,208,.16),inset 0 0 0 1px rgba(220,215,208,.05),
+    0 0 0 5px #151311,0 1px 0 5px rgba(220,215,208,.13),0 12px 18px 6px rgba(0,0,0,.66)}
+  .kit .press.low::before,.kit #a3autob::before,.kit #a3skipb::before{content:'';position:absolute;left:-5px;right:-5px;bottom:calc(100% + 5px);height:7px;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#24211E,#35312C);
+    clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 100%,0 100%)}
+  .kit #a3skipb{margin:0 5px 0 7px}
+  .kit .label{text-transform:lowercase;letter-spacing:.09em}
+  @media (max-width:559px){ .kit #a3autob,.kit #a3skipb{box-shadow:inset 0 1px 0 rgba(220,215,208,.16),inset 0 0 0 1px rgba(220,215,208,.05),0 0 0 5px #151311,0 1px 0 5px rgba(220,215,208,.13)}
+    .kit #a3prog{display:block !important;line-height:1.65;letter-spacing:.05em;padding-top:5px} .kit #a3prog svg{display:inline-block;vertical-align:-3px;margin:0 2px 0 7px} }
+  .kitfill{position:relative;height:100%}
+  .kitfill.on{background:linear-gradient(180deg,#F0693F,#E64D29 50%,#A83417);box-shadow:0 0 9px rgba(230,77,41,.42)}
+  .kitfill.on::after{content:'';position:absolute;right:-4px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;
+    background:radial-gradient(circle,#FFC2A4 0 18%,#F0693F 48%,#E64D29 100%);box-shadow:0 0 12px 3px rgba(230,77,41,.55)}
+  #far{position:fixed;inset:0;z-index:39;overflow:hidden;pointer-events:none;background:#050505;mix-blend-mode:lighten}
+  #far i{position:absolute;display:block}
+  #far .t{transition:opacity .6s linear,transform .8s linear}
+</style>
+</head>
+<body>
+<div id="far" aria-hidden="true"></div>
+<script>
+(() => {
+  const FARLIGHT = 1, q = new URLSearchParams(location.search), box = document.getElementById('far');
+  const off = ['hallwell', 'titlewell', 'titlewater'].some((k) => q.get(k) === '0') || q.get('full') === '1';
+  if (off || (FARLIGHT === 1 ? q.get('farlight') === '0' : q.get('farlight') !== '1')) { box.remove(); return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* SEAT */
+  const seat = (W, H) => {
+    const tall = H > W * 1.05, Sd = tall ? Math.min(0.47 * W, 0.30 * H) : Math.min(0.302 * W, 0.531 * H), yH = (tall ? 0.440 : 0.459) * H;
+    const yN = tall ? yH + Math.min(0.235 * H, Sd * 1.05) : 0.775 * H, R = tall ? Math.min(0.405 * W, 0.225 * H) : Math.min(0.358 * H, 0.30 * W);
+    const sea = yH + (yN - yH) * 1.46;
+    return { cx: W / 2, yH, yN, Sd, my: (tall ? 0.262 : 0.242) * H, R, sea, floorY: yH + (sea - yH) / 3.9, titleY: tall ? 0.262 * H + 0.86 * R : 0.511 * H,
+      titleW: tall ? 0 : (2 * Sd) / 3.4, youY: tall ? yN + 0.045 * H : 0.806 * H, youR: tall ? Math.max(6, Sd * 0.034) : Sd * 0.021 };
+  };
+  /* SEAT END */
+  const el = (css, into, cls) => { const e = document.createElement('i'); e.style.cssText = css; if (cls) e.className = cls; into.appendChild(e); return e; };
+  const px = (v) => v.toFixed(2) + 'px', disc = (x, y, r) => 'left:' + px(x - r) + ';top:' + px(y - r) + ';width:' + px(2 * r) + ';height:' + px(2 * r) + ';';
+  const TURN = -0.30, PER = -0.0035;                       // the wall's turn (hall.glsl TITLEWELL): so much, and so much a second
+  // the light's own fall-off, as the shader has it: value at rn, in rings of the mouth
+  const core = (n) => { const v = 1.75 * Math.exp(-((n / 0.36) ** 2)) + 0.62 * Math.exp(-((n / 0.72) ** 1.6)) + 0.10 * Math.exp(-((n / 1.9) ** 1.2)); return v > 0.55 ? 0.55 + 0.45 * (1 - Math.exp(-(v - 0.55) / 0.45)) : v; };
+  let share = 0, parts = {}, gone = false;
+  const lay = () => {
+    if (gone) return;
+    const W = innerWidth, H = innerHeight, s = seat(W, H), K = H / 810, S = 6.9 * s.R, wall = 'url(./start-well.webp)';
+    box.textContent = ''; parts = {};
+    // the water: the wall comes back in it, in bands that sway, broad at your feet and fine far away
+    const sea = el('left:0;right:0;top:' + px(s.floorY) + ';bottom:0;overflow:hidden;opacity:0;filter:blur(' + px(1.5 * K) + ')', box, 't'), deep = H - s.floorY;
+    let y = 0;
+    for (let n = 0; y < deep; n++) {
+      const h = Math.max(3, 3.2 * K + 0.052 * y), a = still ? 0 : Math.min(11, 1.2 + 0.050 * y) * K;
+      const band = el('left:' + px(-a) + ';right:' + px(-a) + ';top:' + px(y) + ';height:' + px(h + 0.6) + ';overflow:hidden', sea);
+      // (what this band shows: the wall upside down, seen from a little nearer)
+      el('left:' + px(s.cx - S / 2 + a) + ';top:' + px(s.floorY - s.my - S / 2 - y) + ';width:' + px(S) + ';height:' + px(S) + ';background:' + wall + ' 0 0/100% 100%;transform:scaleY(-1) rotate(' + TURN + 'rad)', band);
+      if (a) band.animate([{ transform: 'translateX(' + px(-a) + ')' }, { transform: 'translateX(' + px(a) + ')' }], { duration: 2700, delay: -5400 - 390 * n, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+      y += h;
+    }
+    el('inset:0;background:linear-gradient(#050505,rgba(5,5,5,.30) 26%,rgba(5,5,5,.62))', sea);
+    parts.sea = sea;
+    // the wall, twice: what the light finds first, and as far as it reaches at the end
+    const up = el('left:0;right:0;top:0;height:' + px(s.floorY) + ';overflow:hidden', box);
+    for (const [k, m] of [['far', ''], ['near', 'radial-gradient(circle closest-side,#000 30%,transparent 56%)']]) {
+      const w = el(disc(s.cx, s.my, S / 2) + 'background:' + wall + ' 0 0/100% 100%;opacity:0' + (m ? ';-webkit-mask-image:' + m + ';mask-image:' + m : ''), up, 't');
+      w.style.rotate = TURN + 'rad';
+      if (!still) { const an = w.animate([{ rotate: TURN + 'rad' }, { rotate: TURN + PER * 120 + 'rad' }], { duration: 120000, fill: 'forwards' }); an.startTime = 0; }
+      parts[k] = w;
+    }
+    // its foot stands in the dark, and so does the stone behind the title
+    el('inset:0;background:linear-gradient(transparent ' + px(s.yH - 0.16 * s.R) + ',#050505)', up);
+    el('left:' + px(s.cx - s.Sd) + ';width:' + px(2 * s.Sd) + ';top:' + px(s.yH - s.R) + ';height:' + px(2 * s.R) + ';background:radial-gradient(closest-side,rgba(5,5,5,.80),rgba(5,5,5,.45) 40%,transparent 88%)', up);
+    // the table: it stands before the water, so it is there as a dark thing first
+    const top = s.yH + (s.yN - s.yH) / 3.4, f = s.Sd / 3.4, ap = Math.round(H * (tall(W, H) ? 0.012 : 0.017)), X = (v) => px(s.cx + v), b = 0.955 * s.Sd;
+    el('inset:0;background:#050505;clip-path:polygon(' + [[-f, top], [f, top], [s.Sd, s.yN], [s.Sd, s.yN + ap], [b, s.yN + ap], [b, H], [-b, H], [-b, s.yN + ap], [-s.Sd, s.yN + ap], [-s.Sd, s.yN]].map((c) => X(c[0]) + ' ' + px(c[1])).join(',') + ')', box);
+    parts.table = el('left:' + px(s.cx - 1.005 * s.Sd) + ';width:' + px(2.01 * s.Sd) + ';top:' + px(s.yH + 0.285 * (s.yN - s.yH)) + ';height:' + px(1.175 * (s.yN - s.yH)) + ';background:url(' + (tall(W, H) ? './start-table-tall.webp' : './start-table.webp') + ') 0 0/100% 100%;opacity:0', box, 't');
+    // where the block goes into the water, and your light in it
+    parts.foot = el('left:' + X(-b) + ';width:' + px(2 * b) + ';top:' + px(s.sea) + ';bottom:0;opacity:0;background:' + (location.search.includes('halltable=0') ? '' : 'none;--was:') + 'radial-gradient(ellipse ' + px(s.youR * 1.7) + ' ' + px(s.youR * 9) + ' at 50% ' + px(s.sea - s.youY) + ',rgba(150,50,26,.85),rgba(120,38,20,.42) 45%,transparent),linear-gradient(90deg,transparent,rgba(255,249,238,.42) 50%,transparent) 0 0/100% 1px no-repeat,linear-gradient(rgba(255,249,238,.055),rgba(255,249,238,.018) 55%,transparent)', box, 't');
+    // the light
+    const far = 3.2, r = far * 0.37 * s.R, stops = [];
+    for (let i = 0; i <= 26; i++) { const u = (i / 26) ** 1.7; stops.push('rgba(255,249,238,' + (core(u * far) * (1 - u ** 6)).toFixed(4) + ') ' + (u * 100).toFixed(2) + '%'); }
+    parts.lamp = el(disc(s.cx, s.my, r) + 'background:radial-gradient(closest-side,' + stops.join(',') + ');transform:scale(.04)', box, 't');
+    // the ember, and the light that is on it before the lamp is
+    const e = s.youR, E = 9 * e, em = [];
+    for (let i = 0; i <= 18; i++) { const d = (i / 18) ** 1.6 * 9, g = 0.34 * Math.exp(-d * d / 5) + 0.10 * Math.exp(-d / 5.5) * (1 - (d / 9) ** 4), c = 0.95 * Math.exp(-d * d / 0.42); em.push('rgb(' + [0.902 * g + c, 0.302 * g + 0.60 * c, 0.161 * g + 0.38 * c].map((v) => Math.min(255, Math.round(v * 255))).join(',') + ') ' + ((d / 9) * 100).toFixed(2) + '%'); }
+    if (!location.search.includes('halltable=0')) parts.you = el('display:none', box); else parts.you = el(disc(s.cx, s.youY, E) + 'background:radial-gradient(closest-side,' + em.join(',') + ');mix-blend-mode:lighten', box);
+    if (!still) parts.you.animate([{ opacity: 0.72 }, { opacity: 1 }], { duration: 1963, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    // the title, where the game will set it (app.ts fitTitle)
+    const t = el('left:0;right:0;top:' + px(s.titleY) + ';transform:translateY(-100%);text-align:center;font-style:normal;letter-spacing:.22em;color:#DCD7D0;font-size:clamp(17px,1.55vw,30px);opacity:.62', box);
+    const w = document.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap'; w.textContent = 'THREE TABLES'; t.appendChild(w);
+    const cs = getComputedStyle(w), base = parseFloat(cs.letterSpacing) || 0, fit = base + (s.titleW - w.getBoundingClientRect().width) / (w.textContent.length - 1), ls = fit < 0.05 * parseFloat(cs.fontSize) ? base : fit;
+    w.style.letterSpacing = ls.toFixed(3) + 'px'; w.style.marginRight = (-ls).toFixed(3) + 'px';
+    grow();
+  };
+  const tall = (W, H) => H > W * 1.05;
+  // how far the light is: the share of the game's files that are here, and never less than its own slow growing (one file is a third of the game)
+  const grow = () => {
+    if (!parts.lamp) return;
+    const p = still ? 0.6 : gone ? 1 : Math.max(share, 0.76 * (1 - Math.exp(-performance.now() / 800)) + 0.17 * (1 - Math.exp(-performance.now() / 6000))), up = (a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+    parts.lamp.style.transform = 'scale(' + (0.12 + 0.60 * p ** 1.25).toFixed(3) + ')';
+    parts.near.style.opacity = (0.12 + 0.46 * up(0.05, 0.85)).toFixed(3); parts.far.style.opacity = (0.05 + 0.47 * up(0.12, 1)).toFixed(3);
+    parts.sea.style.opacity = (0.10 + 0.48 * up(0.05, 1)).toFixed(3); parts.foot.style.opacity = (0.25 + 0.6 * up(0.05, 0.95)).toFixed(3); parts.table.style.opacity = (0.24 + 0.32 * up(0.05, 0.95)).toFixed(3);
+  };
+  const FILES = 9; let n = 0, watch = null;
+  try { watch = new PerformanceObserver((l) => { n += l.getEntries().length; share = Math.min(0.94, n / FILES); }); watch.observe({ type: 'resource', buffered: true }); } catch (e) { share = 0.6; }
+  addEventListener('resize', lay);
+  requestAnimationFrame(() => setTimeout(lay));           // (the page's own black is painted first, so a slow phone never waits on a white page)
+  const beat = still ? 0 : setInterval(grow, 420);
+  // THE HAND-OVER (app.ts hallFrame): `lit` = the game's own light has begun, `go` = this one leaves over so many ms
+  window.__far = {
+    lit() { share = 1; clearInterval(beat); if (parts.lamp) { grow(); parts.lamp.style.transform = 'scale(1)'; } },
+    go(ms) { if (gone) return; gone = true; removeEventListener('resize', lay); if (watch) watch.disconnect(); clearInterval(beat); const a = box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.max(1, ms), easing: 'ease-in-out', fill: 'forwards' }); a.onfinish = () => box.remove(); },
+  };
+})();
+</script>
+<div id="stage">
+  <div id="body"></div>
+  <div id="btns"></div>
+</div>
+<div id="next"></div>
+<script>
+// WELLTURN (app.ts nightOver): the last night laid the well down onto the title's own picture; it stands here until the title has drawn itself
+try {
+  const k = 'three-tables.title', p = sessionStorage.getItem(k);
+  if (p) {
+    sessionStorage.removeItem(k);
+    const d = document.createElement('div');
+    d.id = 'titlestill';
+    d.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;background:#050505 center/100% 100% no-repeat';
+    d.style.backgroundImage = 'url(' + p + ')';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 6000);
+  }
+} catch (e) { /* no store: the title opens as it does cold */ }
+</script>
+<div id="dev">
+  <span id="seedTag"></span>
+  <span id="restart" class="press">start over</span>
+  <span id="ttl"></span> <span id="sub" style="display:none"></span>
+  <span id="purse"></span> <span id="onT" style="color:var(--acc)"></span>
+</div>
+<script type="module" src="./app-17ec1ea436.js"></script>
+<script>if ("serviceWorker" in navigator && !/[?&]nosw/.test(location.search)) addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register(new URL("../../sw.js", document.baseURI), { scope: new URL("../../", document.baseURI).pathname }).catch(function () {}); }, 4000); });</script>
+</body>
+</html>

@@ -23,10 +23,56 @@
   addEventListener('click', function () { var d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && innerHeight < screen.height * 0.97) d.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); }, { once: true });
 })();
 </script>
-<title>three tables</title>
-<link rel="preload" as="image" href="./start-well.webp" fetchpriority="high">
-<link rel="preload" as="image" href="./start-table.webp" fetchpriority="high" media="(min-aspect-ratio: 200/209)">
-<link rel="preload" as="image" href="./start-table-tall.webp" fetchpriority="high" media="(max-aspect-ratio: 20/21)">
+<title>Three Tables</title>
+<link rel="modulepreload" fetchpriority="high" href="./app-17ec1ea436.js">
+<meta name="theme-color" content="#050505">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Three Tables">
+<link rel="manifest" href="./app.webmanifest"><link rel="icon" type="image/png" href="./icon-192.png?v=138abe798d"><link rel="apple-touch-icon" href="./icon-180.png?v=7400dc303d">
+<script>
+/* PIXELS (2027-01-01, "better graphics with better performance ... without lags"): how many pixels the big pictures are drawn with. Every screen drew 1.4 to 2.6 million of them on any device. Now a phone begins
+   at 1.1 million and a computer at 2.6; while the game is played its frames are timed, and a device that cannot keep up gets fewer on its next screen, one that keeps up easily gets more. It is remembered. Words, buttons
+   and prints stay at the screen's own sharpness (sharp.ts). ?pixels=0 = as it was, ?pixels=1.5 = a fixed number of millions. */
+(function () {
+  var q = (location.search.match(/[?&]pixels=([\d.]+)/) || [])[1], own = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || {}, real = own.get ? function () { return own.get.call(window) || 1; } : function () { return own.value || 1; };
+  window.__sharp = real;
+  if (q === '0' || !own.configurable) return;
+  var KEY = 'three-tables.pixels', hand = matchMedia('(pointer:coarse)').matches, MAX = hand ? 2.0 : 4.2, MIN = 0.45, now = hand ? 1.1 : 2.6, next, roof = MAX, good = 0, was = 0;
+  try { var k = JSON.parse(localStorage.getItem(KEY) || 'null'); if (k && k.m >= MIN && k.m <= MAX) { now = k.m; roof = k.r || MAX; } } catch (e) { /* no store: it begins anew */ }
+  if (q) { now = Number(q); roof = now; }
+  next = now;
+  Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return Math.max(0.6, Math.min(real(), Math.sqrt(now * 1e6 / Math.max(1, innerWidth * innerHeight)))); } });
+  window.__pixels = function () { if (next !== now) { now = next; try { localStorage.setItem(KEY, JSON.stringify({ m: now, r: roof })); } catch (e) { /* no store */ } } };
+  window.__pixelsNow = function () { return { now: now, next: next, roof: roof, good: good }; };
+  if (q) return;
+  /* after a press, and a little later than it: 84 frames. Half of them are quicker than `mid`, nine in ten than `slow` */
+  var busy = false;
+  function look() {
+    if (busy || document.hidden) return; busy = true; var a = [], p = 0, n = 0;
+    (function f(t) { if (p) { var d = t - p; if (d < 200) a.push(d); } p = t; if (++n < 84) requestAnimationFrame(f); else { busy = false; judge(a); } })(0);
+  }
+  function judge(a) {
+    if (a.length < 50) return; a.sort(function (x, y) { return x - y; }); var mid = a[a.length >> 1], slow = a[Math.floor(a.length * 0.9)];
+    if (next !== now) return;
+    if (mid > 22) {
+      /* a phone that saves its battery shows 30 pictures a second whatever is drawn: fewer pixels changed nothing, so they come back */
+      if (was && Math.abs(mid - was) < 2.5 && now < 0.8) { next = Math.min(roof, 1.0); was = 0; return; }
+      was = mid; good = 0; roof = Math.max(MIN, now * 0.97); next = Math.max(MIN, now * (mid > 40 ? 0.55 : 0.72));
+    } else if (mid < 18.5 && slow < 21) { if (++good >= 4 && now < roof * 0.98) { good = 0; next = Math.min(roof, now * 1.25); } } else good = 0;
+  }
+  addEventListener('click', function () { setTimeout(look, 900); }, true); addEventListener('keydown', function () { setTimeout(look, 900); }, true); setTimeout(look, 5000);
+})();
+</script>
+<link rel="preload" as="image" href="./start-well.webp?v=eb378ea8e8" fetchpriority="high">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./lit-step.webp?v=6579299316" media="not all and (pointer:coarse) and (max-device-width:960px)">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./lit-step-small.webp?v=2c0bad67b7" media="(pointer:coarse) and (max-device-width:960px)">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./title-well.webp?v=0c8240b4ec">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./hall.glsl?v=58a602881a">
+<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="./hall-table-ready.webp?v=c1497d2f3a">
+<link rel="preload" as="image" fetchpriority="low" href="./stone-say.webp?v=34427c8b23">
+<link rel="preload" as="image" fetchpriority="low" href="./stone-tablet.webp?v=06927c72e3">
+<link rel="preload" as="image" fetchpriority="low" href="./stone-key.webp?v=c24e2073df">
+<link rel="preload" as="image" href="./start-table.webp?v=85f00ef4ad" fetchpriority="high" media="(min-aspect-ratio: 200/209)">
+<link rel="preload" as="image" href="./start-table-tall.webp?v=0398af7d72" fetchpriority="high" media="(max-aspect-ratio: 20/21)">
 <style>
   :root{
     --t0:11.5px; --t1:13.6px; --t2:17px; --t3:20.5px; --t4:25.5px; --t5:32px;
@@ -211,7 +257,7 @@
     el('inset:0;background:#050505;clip-path:polygon(' + [[-f, top], [f, top], [s.Sd, s.yN], [s.Sd, s.yN + ap], [b, s.yN + ap], [b, H], [-b, H], [-b, s.yN + ap], [-s.Sd, s.yN + ap], [-s.Sd, s.yN]].map((c) => X(c[0]) + ' ' + px(c[1])).join(',') + ')', box);
     parts.table = el('left:' + px(s.cx - 1.005 * s.Sd) + ';width:' + px(2.01 * s.Sd) + ';top:' + px(s.yH + 0.285 * (s.yN - s.yH)) + ';height:' + px(1.175 * (s.yN - s.yH)) + ';background:url(' + (tall(W, H) ? './start-table-tall.webp' : './start-table.webp') + ') 0 0/100% 100%;opacity:0', box, 't');
     // where the block goes into the water, and your light in it
-    parts.foot = el('left:' + X(-b) + ';width:' + px(2 * b) + ';top:' + px(s.sea) + ';bottom:0;opacity:0;background:radial-gradient(ellipse ' + px(s.youR * 1.7) + ' ' + px(s.youR * 9) + ' at 50% ' + px(s.sea - s.youY) + ',rgba(150,50,26,.85),rgba(120,38,20,.42) 45%,transparent),linear-gradient(90deg,transparent,rgba(255,249,238,.42) 50%,transparent) 0 0/100% 1px no-repeat,linear-gradient(rgba(255,249,238,.055),rgba(255,249,238,.018) 55%,transparent)', box, 't');
+    parts.foot = el('left:' + X(-b) + ';width:' + px(2 * b) + ';top:' + px(s.sea) + ';bottom:0;opacity:0;background:' + (location.search.includes('halltable=0') ? '' : 'none;--was:') + 'radial-gradient(ellipse ' + px(s.youR * 1.7) + ' ' + px(s.youR * 9) + ' at 50% ' + px(s.sea - s.youY) + ',rgba(150,50,26,.85),rgba(120,38,20,.42) 45%,transparent),linear-gradient(90deg,transparent,rgba(255,249,238,.42) 50%,transparent) 0 0/100% 1px no-repeat,linear-gradient(rgba(255,249,238,.055),rgba(255,249,238,.018) 55%,transparent)', box, 't');
     // the light
     const far = 3.2, r = far * 0.37 * s.R, stops = [];
     for (let i = 0; i <= 26; i++) { const u = (i / 26) ** 1.7; stops.push('rgba(255,249,238,' + (core(u * far) * (1 - u ** 6)).toFixed(4) + ') ' + (u * 100).toFixed(2) + '%'); }
@@ -237,7 +283,7 @@
     parts.near.style.opacity = (0.12 + 0.46 * up(0.05, 0.85)).toFixed(3); parts.far.style.opacity = (0.05 + 0.47 * up(0.12, 1)).toFixed(3);
     parts.sea.style.opacity = (0.10 + 0.48 * up(0.05, 1)).toFixed(3); parts.foot.style.opacity = (0.25 + 0.6 * up(0.05, 0.95)).toFixed(3); parts.table.style.opacity = (0.24 + 0.32 * up(0.05, 0.95)).toFixed(3);
   };
-  const FILES = 69; let n = 0, watch = null;
+  const FILES = 9; let n = 0, watch = null;
   try { watch = new PerformanceObserver((l) => { n += l.getEntries().length; share = Math.min(0.94, n / FILES); }); watch.observe({ type: 'resource', buffered: true }); } catch (e) { share = 0.6; }
   addEventListener('resize', lay);
   requestAnimationFrame(() => setTimeout(lay));           // (the page's own black is painted first, so a slow phone never waits on a white page)
@@ -275,6 +321,7 @@ try {
   <span id="ttl"></span> <span id="sub" style="display:none"></span>
   <span id="purse"></span> <span id="onT" style="color:var(--acc)"></span>
 </div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app-17ec1ea436.js"></script>
+<script>if ("serviceWorker" in navigator && !/[?&]nosw/.test(location.search)) addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register(new URL("../../sw.js", document.baseURI), { scope: new URL("../../", document.baseURI).pathname }).catch(function () {}); }, 4000); });</script>
 </body>
 </html>

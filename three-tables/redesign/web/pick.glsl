@@ -163,10 +163,15 @@ return vec4(inkRamp(dn < 1.2 ? 1.0 : dn < 8.0 ? mix(0.78, 0.58, dn / 8.0) : S), 
 #else
 if (b.x > 0.0 && b.x < 34.0 && b.y > 0.0 && b.y < BASE) {
 float e = min(min(b.x, 34.0 - b.x), BASE - b.y);
-return vec4(inkRamp(BASE - b.y < 1.2 ? 1.0 : mix(0.75, 0.36, 1.0 - b.y / BASE) * (e < 1.6 ? 1.1 : 1.0)), 1.0);
+float pn = min(min(b.x - 6.0, 28.0 - b.x), min(b.y - 4.0, 23.0 - b.y)), S = mix(0.33, 0.17, 1.0 - b.y / BASE); S *= pn > 0.0 ? 0.62 : 1.0; S += 0.16 * (1.0 - smoothstep(0.4, 1.3, abs(pn + 0.4))) * step(b.y, 13.0); S += 0.10 * (1.0 - smoothstep(0.3, 1.3, abs(BASE - 6.0 - b.y)));
+S = BASE - b.y < 1.3 ? 0.95 : S * (e < 1.3 ? 1.35 : 1.0); float hx = length(vec2(b.x - 12.0, (BASE - b.y) * 1.25 + 4.0));
+return vec4(inkRamp(S) + ACCENT * 0.42 * exp(-hx * 0.085), 1.0);
 }
 #endif
 float z = (b.y - FOOT) / B;
+#ifndef RIDEEND
+if (z > 0.0 && z < 18.0 && b.x + A * z > 0.0 && b.x + A * z < 34.0) { float hx = length(vec2(b.x - 12.0, (b.y - FOOT) * 1.6 - 5.0)); return vec4(inkRamp(0.46 - 0.008 * z) + ACCENT * 0.60 * exp(-hx * 0.10), 1.0); }
+#endif
 if (z > 0.0 && z < 18.0 && b.x + A * z > 0.0 && b.x + A * z < 34.0) return vec4(inkRamp(0.92 - 0.012 * z), 1.0);
 z = -b.x / A;
 #ifdef RIDEEND
@@ -279,7 +284,11 @@ vec2 at = u_at[i];
 #else
 vec2 at = i == 0 ? vec2(126.0, BASE + 51.0) : i == 1 ? vec2(486.0, BASE + 204.0) : vec2(961.0, BASE + 408.0);
 #endif
+#ifdef RIDEEND
 float sc = (i == 0 ? 0.80 : i == 1 ? 0.95 : 1.10) * u_doork, gl = u_doors[i], e = 1.0 / (u_s * sc);
+#else
+float sc = (i == 0 ? 1.06 : i == 1 ? 1.20 : 1.34) * u_doork, gl = u_doors[i], e = 1.0 / (u_s * sc);
+#endif
 vec2 q = (p - at - vec2(-A, B) * 13.0) / sc;
 float r = q.y < 30.0 ? abs(q.x) : length(q - vec2(0.0, 30.0)), up = step(0.0, q.y);
 float n = length((q - vec2(0.0, 22.0)) * vec2(1.0, 0.8));
@@ -299,11 +308,21 @@ c += ed * LAMP * 0.34 * gl * exp(-n * 0.035) * (1.0 - 0.6 * bk1 * smoothstep(u_c
 c += ed * LAMP * 0.34 * gl * exp(-n * 0.035);
 #endif
 c = mix(c, inkRamp(0.075), (1.0 - smoothstep(18.0 - e, 18.0 + e, r)) * up * 0.94);
+#ifdef RIDEEND
 c = mix(c, inkRamp(0.55 * (r > 13.0 ? 1.4 : 1.0)), (1.0 - smoothstep(14.5 - e, 14.5 + e, r)) * up);
+#else
+{
+float al = q.y < 30.0 ? q.y : 30.0 + atan(q.y - 30.0, abs(q.x)) * 13.5, sn = fract(al / 8.6), jn = min(sn, 1.0 - sn) * 8.6, tl = 0.36 + 0.10 * hash21(vec2(floor(al / 8.6), float(i) + step(0.0, q.x) * 7.0));
+float S = tl * (q.y < 30.0 ? mix(0.80, 1.05, q.y / 30.0) : 1.10) * (1.0 - 0.72 * (1.0 - smoothstep(0.35, 0.9, jn))); S = r > 15.6 ? S * 1.5 : r < 11.4 ? S * 0.50 + 0.42 * clamp(gl, 0.0, 1.0) * (11.4 - r) / 2.4 : S;
+c = mix(c, inkRamp(S), (1.0 - smoothstep(16.6 - e, 16.6 + e, r)) * up);
+float ft = max(abs(abs(q.x) - 12.6) - 5.2, abs(q.y - 1.6) - 1.8); c = mix(c, inkRamp(0.62), 1.0 - smoothstep(-e, e, ft));
+}
+c += LAMP * 0.30 * gl * exp(-abs(q.x + q.y * 0.9) * 0.10) * smoothstep(1.0, -1.0, q.y) * exp(q.y * 0.10) * ed;
+#endif
 #ifdef RIDEEND
 float lg = clamp(gl, 0.0, 1.0); c = mix(c, vec3(0.060, 0.057, 0.053) + (LAMP - 0.057) * vec3(lg, pow(lg, 1.05), pow(lg, 1.18)), (1.0 - smoothstep(9.0 - e, 9.0 + e, r)) * up);
 #else
-c = mix(c, mix(vec3(0.060, 0.057, 0.053), LAMP, clamp(gl, 0.0, 1.0)), (1.0 - smoothstep(9.0 - e, 9.0 + e, r)) * up);
+{ float lg = clamp(gl, 0.0, 1.0), far = length((q - vec2(0.0, 12.0)) / vec2(9.0, 27.0)); c = mix(c, mix(vec3(0.060, 0.057, 0.053), LAMP * mix(1.06, 0.66, smoothstep(0.15, 1.05, far)), lg), (1.0 - smoothstep(9.0 - e, 9.0 + e, r)) * up); }
 #endif
 }
 }
@@ -358,7 +377,7 @@ vec3 c = st.a > 0.0 ? st.rgb : sky(p, ed);
 #endif
 doors(p, c, ed);
 float bk = 0.5 + 0.5 * u_doork, r = length(p - vec2(-34.0, BASE + 8.0 * bk)) / bk;
-c += ACCENT * 0.62 * exp(-r * 0.085) * u_stone; c = mix(c, ACCENT, (1.0 - smoothstep(5.4, 6.4, r)) * u_stone);
+c += ACCENT * 0.62 * exp(-r * 0.085) * u_stone; { vec2 bn = (p - vec2(-34.0, BASE + 8.0 * bk)) / (bk * 6.4); float bz = sqrt(max(0.0, 1.0 - dot(bn, bn))), lt = dot(vec3(bn, bz), normalize(vec3(-0.35, 0.62, 0.70))); c = mix(c, mix(vec3(0.46, 0.085, 0.035), vec3(1.0, 0.56, 0.33), smoothstep(-0.25, 0.98, lt)), (1.0 - smoothstep(5.7, 6.5, r)) * u_stone); }
 #ifdef RIDEROOM
 g_al = max(g_al, (1.0 - smoothstep(5.4, 6.4, r)) * u_stone); c -= BG * (1.0 - g_al); al += g_al;
 #endif
