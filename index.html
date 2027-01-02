@@ -664,7 +664,10 @@ function near() {
     const on = b === best, v = b.querySelector('video'); if (b.classList.contains('live') !== on) b.classList.toggle('live', on);
     if (v && !on && !v.paused) v.pause();
   }
-  if (best !== near.now) { near.now = best; clearTimeout(near.t); if (best && !CALM) near.t = setTimeout(() => films(best), 220); }
+  if (best !== near.now) { near.now = best; clearTimeout(near.t); near.at = performance.now(); }
+  /* a film starts when the scrolling rests, or when its banner has been the main one for a while: nothing is loaded for a banner somebody only rushes past */
+  if (best && !CALM && near.film !== best) { clearTimeout(near.t); near.t = setTimeout(() => { if (near.now === best) { near.film = best; films(best); } }, performance.now() - near.at > 900 ? 0 : 160); }
+  if (near.film && near.film !== best) near.film = null;
   const mark = near.hold || BANS.find(b => { const r = b.getBoundingClientRect(); return r.top <= innerHeight * .5 && r.bottom > innerHeight * .5; })?.id;
   if (mark !== near.was) { near.was = mark; $('names').querySelectorAll('button').forEach(b => { const on = b.dataset.b === mark; b.classList.toggle('on', on); if (on) { const box = b.parentElement; box.scrollTo({ left: b.offsetLeft - box.offsetLeft - 20, behavior: CALM ? 'instant' : 'smooth' }); } }); }
 }
@@ -691,15 +694,15 @@ wire(document);
   const small = matchMedia('(max-width:760px)').matches ? '-small' : '', P = 'M20 16l13 8-13 8z', H = 'M18 17h4v14h-4zM26 17h4v14h-4z';
   let want = !CALM && !navigator.connection?.saveData, seen = true, raf = 0;
   Object.assign(v, { muted: true, loop: true, playsInline: true, preload: want ? 'auto' : 'none', tabIndex: -1 }); v.setAttribute('aria-hidden', 'true');
-  v.src = `assets/home/top${small}.mp4`;
+  const first = pic.querySelector('img'), fetchFilm = () => { v.src = `assets/home/top${small}.mp4`; sync(); };
   b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><circle cx="24" cy="24" r="22"/><path class="ic"/></svg>';
   const ring = b.querySelectorAll('circle')[1], icon = b.querySelector('.ic');
   const tick = () => { ring.style.strokeDashoffset = 138.2 * (1 - (v.duration ? v.currentTime / v.duration : 0)); raf = v.paused ? 0 : requestAnimationFrame(tick); };
   const paint = () => { b.setAttribute('aria-label', want ? 'Stop the film' : 'Play the film'); icon.setAttribute('d', want ? H : P); };
-  const sync = () => { want && seen ? v.play().catch(e => { if (e.name === 'NotAllowedError') { want = false; paint(); } }) : v.pause(); paint(); };
+  const sync = () => { if (!v.src) return; want && seen ? v.play().catch(e => { if (e.name === 'NotAllowedError') { want = false; paint(); } }) : v.pause(); paint(); };
   v.addEventListener('playing', () => { v.style.opacity = 1; if (!raf) raf = requestAnimationFrame(tick); });
   b.onclick = () => { want = !want; sync(); }; pic.append(v); box.append(b);
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(box); sync();
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(box); paint(); first.complete ? fetchFilm() : ['load', 'error'].forEach(n => first.addEventListener(n, fetchFilm, { once: true }));
   /* the film moves slower than the page when you scroll */
   if (!CALM) addEventListener('scroll', () => { if (seen) pic.style.transform = `translate3d(0,${Math.round(Math.min(scrollY, 1000) * .22)}px,0)`; }, { passive: true });
 }
