@@ -7,15 +7,25 @@
 <script>
 /* A PHONE SHOWS THE WHOLE GAME, WHATEVER ITS BROWSER LEAVES OF THE GLASS. A browser's bars can leave about 300 px of height on a phone held sideways; the game is laid out for 375 and more.
    So the page is laid out at the height it needs and shown smaller as one picture: nothing is cut, nothing is pressed together. `?phonefit=0` = as it was. */
+/* THE HEIGHT THAT IS SEEN (2027-01-02). In Safari 100vh counts the glass without the bars: every full picture was drawn for the height that is seen and stretched to the one that is not.
+   --ih is the height the game measures itself (innerHeight), so a picture and what stands on it always have the same one. It is set before anything else hears of a new size. */
+(function () { var h = 0, set = function () { if (innerHeight && innerHeight !== h) document.documentElement.style.setProperty('--ih', (h = innerHeight) + 'px'); }; set(); addEventListener('resize', set, true); addEventListener('load', set); addEventListener('pageshow', set); requestAnimationFrame(set); })();
 (function () {
   var m = document.querySelector('meta[name=viewport]'), small = Math.min(screen.width, screen.height);
   if (!m || small > 560 || !matchMedia('(pointer:coarse)').matches || location.search.indexOf('phonefit=0') >= 0) return;
-  var last = 0;
+  var last = 0, two = false, asked = '', see = 0;
+  /* (a browser that laid the page out wider but still shows only a piece of it is told the scale in so many words; two fingers that made it larger are left alone) */
+  addEventListener('touchstart', function (e) { if (e.touches && e.touches.length > 1) two = true; }, { passive: true, capture: true });
+  function seen() {
+    var v = window.visualViewport, d = document.documentElement; if (!v || !d || two || !last) return;
+    if (v.width < d.clientWidth - 4 && asked !== last + 'x') { asked = last + 'x'; var s = (d.clientWidth ? v.width * v.scale / last : 1).toFixed(4); m.setAttribute('content', 'width=' + last + ', initial-scale=' + s + ', minimum-scale=' + s + ', viewport-fit=cover'); }
+  }
   function fit() {
     if (window.visualViewport && visualViewport.scale > 1.02 && last && Math.abs(visualViewport.width * visualViewport.scale - innerWidth) < 2) return;   /* (a finger has made it larger) */
     var land = innerWidth > innerHeight, wide = land ? Math.max(screen.width, screen.height) : small, share = innerHeight / innerWidth, need = land ? 375 : 667, w = Math.max(wide, Math.round(need / share));
     if (Math.abs(w - last) < 3) return;
-    last = w; m.setAttribute('content', (w === wide ? 'width=device-width, initial-scale=1' : 'width=' + w) + ', viewport-fit=cover');
+    last = w; document.documentElement.style.setProperty('--zf', (w / wide).toFixed(3)); m.setAttribute('content', (w === wide ? 'width=device-width, initial-scale=1' : 'width=' + w) + ', viewport-fit=cover');
+    clearTimeout(see); asked = ''; see = setTimeout(function () { seen(); setTimeout(seen, 900); }, 350);
   }
   /* (while the page loads a browser may still say the wrong height: it is asked again) */
   fit(); requestAnimationFrame(fit); document.addEventListener('DOMContentLoaded', fit); addEventListener('load', fit); addEventListener('pageshow', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
@@ -25,7 +35,7 @@
 })();
 </script>
 <title>Three Tables</title>
-<link rel="modulepreload" fetchpriority="high" href="./app-17ec1ea436.js">
+<link rel="modulepreload" fetchpriority="high" href="./app-213baf2caa.js">
 <meta name="theme-color" content="#050505">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Three Tables">
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" type="image/png" href="./icon-192.png?v=138abe798d"><link rel="apple-touch-icon" href="./icon-180.png?v=7400dc303d">
@@ -81,6 +91,8 @@
     --mono:ui-monospace,Menlo,Consolas,monospace;
     --voice:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,serif;
   }
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+  @media (pointer:coarse){html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
   html,body{margin:0;background:#050505;color:var(--dim);font-family:var(--mono);font-variant-numeric:tabular-nums}
   .voice{font-family:var(--voice);font-size:1.14em;letter-spacing:.005em;line-height:1.7}
   .label{text-transform:uppercase;letter-spacing:.16em}
@@ -121,6 +133,7 @@
     box-shadow:inset 0 1px 0 rgba(242,238,232,.42),0 0 0 .9px rgba(242,238,232,.13)}
   .tick.now{background:var(--acc);
     box-shadow:inset 0 1px 0 rgba(255,236,224,.5),0 0 0 .9px rgba(230,77,41,.32)}
+  :root{--sl:calc(env(safe-area-inset-left,0px)*var(--zf,1));--sr:calc(env(safe-area-inset-right,0px)*var(--zf,1));--sb:calc(env(safe-area-inset-bottom,0px)*var(--zf,1))}
   #stage{min-height:100dvh;display:flex;flex-direction:column}
   #body{flex:1;display:flex;flex-direction:column;min-height:0}
   #stage.rig #body{flex:none;max-width:1000px;width:calc(100% - 32px);margin:20px auto 8px;
@@ -128,7 +141,7 @@
   #stage.rig #btns{max-width:1000px;width:calc(100% - 32px);margin:0 auto 20px;display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:8px 18px;box-sizing:border-box}
   #stage:not(.rig) #btns{display:none}
   .pulse{display:inline-block;transform-origin:0 70%;will-change:transform}
-  #next{position:fixed;left:50%;bottom:min(7vh,56px);transform:translateX(-50%);z-index:40;display:none}
+  #next{position:fixed;left:50%;bottom:min(7dvh,56px);transform:translateX(-50%);z-index:40;display:none}
   #next.on{display:block}
   #next .press{min-width:210px;text-align:center;padding:13px 30px;font-size:var(--t1);letter-spacing:.06em;
     box-shadow:inset 0 1px 0 rgba(220,215,208,.12),inset 0 -1px 0 rgba(0,0,0,.7),
@@ -182,7 +195,7 @@
   .kit #next::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:9px;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(180deg,#2B2824,#403C36);
     clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 100%,0 100%)}
-  .kit body:has(#a1felt) #next{bottom:min(3.2vh,26px)}
+  .kit body:has(#a1felt) #next{bottom:min(3.2dvh,26px)}
   .kit #next .press{box-shadow:inset 0 1px 0 rgba(220,215,208,.20),inset 1px 0 0 rgba(220,215,208,.06),inset -1px 0 0 rgba(220,215,208,.10),inset 0 -1px 0 rgba(0,0,0,.7)}
   .kit .press.low,.kit #a3autob,.kit #a3skipb{position:relative;clip-path:none;box-shadow:inset 0 1px 0 rgba(220,215,208,.16),inset 0 0 0 1px rgba(220,215,208,.05),
     0 0 0 5px #151311,0 1px 0 5px rgba(220,215,208,.13),0 12px 18px 6px rgba(0,0,0,.66)}
@@ -322,7 +335,7 @@ try {
   <span id="ttl"></span> <span id="sub" style="display:none"></span>
   <span id="purse"></span> <span id="onT" style="color:var(--acc)"></span>
 </div>
-<script type="module" src="./app-17ec1ea436.js"></script>
+<script type="module" src="./app-213baf2caa.js"></script>
 <script>if ("serviceWorker" in navigator && !/[?&]nosw/.test(location.search)) addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register(new URL("../../sw.js", document.baseURI), { scope: new URL("../../", document.baseURI).pathname }).catch(function () {}); }, 4000); });</script>
 </body>
 </html>
