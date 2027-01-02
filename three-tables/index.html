@@ -35,7 +35,7 @@
 })();
 </script>
 <title>Three Tables</title>
-<link rel="modulepreload" fetchpriority="high" href="./app-213baf2caa.js">
+<link rel="modulepreload" fetchpriority="high" href="./app-de5fbbe309.js">
 <meta name="theme-color" content="#050505">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Three Tables">
 <link rel="manifest" href="./app.webmanifest"><link rel="icon" type="image/png" href="./icon-192.png?v=138abe798d"><link rel="apple-touch-icon" href="./icon-180.png?v=7400dc303d">
@@ -91,7 +91,8 @@
     --mono:ui-monospace,Menlo,Consolas,monospace;
     --voice:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,serif;
   }
-  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pinch-zoom;overscroll-behavior:none}
+  @media (pointer:coarse){body{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden}}
   @media (pointer:coarse){html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
   html,body{margin:0;background:#050505;color:var(--dim);font-family:var(--mono);font-variant-numeric:tabular-nums}
   .voice{font-family:var(--voice);font-size:1.14em;letter-spacing:.005em;line-height:1.7}
@@ -335,7 +336,7 @@ try {
   <span id="ttl"></span> <span id="sub" style="display:none"></span>
   <span id="purse"></span> <span id="onT" style="color:var(--acc)"></span>
 </div>
-<script type="module" src="./app-213baf2caa.js"></script>
+<script type="module" src="./app-de5fbbe309.js"></script>
 <script>if ("serviceWorker" in navigator && !/[?&]nosw/.test(location.search)) addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register(new URL("../../sw.js", document.baseURI), { scope: new URL("../../", document.baseURI).pathname }).catch(function () {}); }, 4000); });</script>
 </body>
 </html>
